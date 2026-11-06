@@ -111,6 +111,37 @@ test('a late microphone grant after switching to text is stopped and never creat
   expect(mockPeers).toHaveLength(0);
 });
 
+test('a temporary inactive state during microphone permission does not end Coaching', async () => {
+  const listeners: ((state: AppStateStatus) => void)[] = [];
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_event, callback) => { listeners.push(callback); return { remove: jest.fn() }; });
+  let resolveMic!: (value: unknown) => void;
+  mockGetUserMedia.mockImplementation(() => new Promise((resolve) => { resolveMic = resolve; }));
+  const finalized = jest.fn();
+  const view = await render(<ChainedCoachingSession snapshot={snapshot} sessionId="test" onArtifactFinalized={finalized} />);
+  await waitFor(() => expect(mockGetUserMedia).toHaveBeenCalledTimes(1));
+  await act(() => listeners.forEach((listener) => listener('inactive')));
+  expect(finalized).not.toHaveBeenCalled();
+  await act(async () => resolveMic(mockStream));
+  await waitFor(() => expect(mockPeers).toHaveLength(1));
+  await view.unmount();
+});
+
+test('backgrounding during microphone permission still ends Coaching and rejects a late grant', async () => {
+  const listeners: ((state: AppStateStatus) => void)[] = [];
+  jest.spyOn(AppState, 'addEventListener').mockImplementation((_event, callback) => { listeners.push(callback); return { remove: jest.fn() }; });
+  let resolveMic!: (value: unknown) => void;
+  mockGetUserMedia.mockImplementation(() => new Promise((resolve) => { resolveMic = resolve; }));
+  const finalized = jest.fn();
+  const view = await render(<ChainedCoachingSession snapshot={snapshot} sessionId="test" onArtifactFinalized={finalized} />);
+  await waitFor(() => expect(mockGetUserMedia).toHaveBeenCalledTimes(1));
+  await act(() => listeners.forEach((listener) => listener('background')));
+  expect(finalized).toHaveBeenCalledTimes(1);
+  await act(async () => resolveMic(mockStream));
+  expect(mockTrack.stop).toHaveBeenCalled();
+  expect(mockPeers).toHaveLength(0);
+  await view.unmount();
+});
+
 test('typed answer, Ask Que and choices use the same indexed turn payload', async () => {
   mockGetUserMedia.mockRejectedValueOnce(new Error('Permission denied'));
   mockFetch.mockImplementation(async (path, init) => {

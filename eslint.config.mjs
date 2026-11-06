@@ -12,6 +12,7 @@ export default defineConfig([
     "out/**",
     "build/**",
     ".tools/**",
+    ".codex-local/**",
     "artifacts/**",
     "next-env.d.ts",
   ]),

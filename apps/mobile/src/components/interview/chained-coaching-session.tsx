@@ -134,6 +134,7 @@ export function ChainedCoachingSession({
   const channelRef = useRef<ReturnType<RTCPeerConnection["createDataChannel"]> | undefined>(undefined);
   const streamRef = useRef<MediaStream | undefined>(undefined);
   const micRef = useRef<MediaStreamTrack | undefined>(undefined);
+  const microphonePermissionPendingRef = useRef(false);
   const pendingTranscriptRef = useRef("");
   const turnIndexRef = useRef(0);
   const pendingChoiceRef = useRef<CoachingChoiceIntent | undefined>(undefined);
@@ -690,7 +691,9 @@ export function ChainedCoachingSession({
 
   useEffect(() => {
     const appState = AppState.addEventListener("change", (state) => {
-      if (state !== "active" && !finalizedRef.current) finish("connection_lost");
+      // iOS can report inactive while its microphone permission prompt is open.
+      // A real background transition must still end capture immediately.
+      if (state !== "active" && !(state === "inactive" && microphonePermissionPendingRef.current) && !finalizedRef.current) finish("connection_lost");
     });
     const unsubscribeNetwork = NetInfo.addEventListener((state) => {
       if (state.isConnected === false && !finalizedRef.current) finish("connection_lost");
@@ -719,7 +722,13 @@ export function ChainedCoachingSession({
         if (!current()) return;
         await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
         if (!current()) return;
-        const stream = await mediaDevices.getUserMedia({ audio: true, video: false });
+        microphonePermissionPendingRef.current = true;
+        let stream: MediaStream;
+        try {
+          stream = await mediaDevices.getUserMedia({ audio: true, video: false });
+        } finally {
+          microphonePermissionPendingRef.current = false;
+        }
         if (!current()) { stream.getTracks().forEach((track) => track.stop()); return; }
         streamRef.current = stream;
         micRef.current = stream.getAudioTracks()[0];

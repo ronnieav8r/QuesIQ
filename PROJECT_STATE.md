@@ -1,8 +1,10 @@
 # QuesIQ-dev restart pointer
 
-Last verified: 2026-10-06. Scope: signed iPhone development build 0.1.0 (2) and hosted owner Coaching pilot; physical iPhone retest remains open.
+Last verified: 2026-11-06. Scope: local Interview regression, browser and Android emulator verification; physical iPhone retest remains open.
 
 ## Current phase
+
+- 2026-11-06 local checkpoint: fixed Coaching ending when iOS briefly reports `inactive` during first microphone permission; a true `background` transition still ends capture and stops a late grant. Mobile 26 suites/179 tests, mobile typecheck/lint (0 errors), root lint, readiness (41 pass/2 manual warnings/0 fail), and 46/46 browser journeys pass. An x86_64 Android debug APK compiled and opened against the local API in a headless emulator; Home, Practice, Story Lab, History and Me rendered. This is local Android smoke evidence, not physical iPhone microphone, speaker or hotel-tunnel acceptance. No paid provider calls, hosted deployment, or iPhone build. See [execution ledger](docs/rebuild/INTERVIEW_EXECUTION_STATUS.md).
 
 - 2026-10-06 signed iPhone build 0.1.0 (2) succeeded: [Expo build 7007ded7](https://expo.dev/accounts/a2rks-llc/projects/quesiq-interview/builds/7007ded7-0a24-4dd1-b442-a819385f03bd), source `a8f85cc`, registered iPhone provisioned. IPA inspection confirmed bundle ID, version/build, microphone declaration and signing profile. This development client needs Metro through the desktop launcher; install and physical Coaching audio retest remain open. See [build record](docs/rebuild/INTERVIEW_IPHONE_BUILD_2026-10-06.md).
 
@@ -22,7 +24,7 @@ Interview mobile v1 only. Resend and the restricted owner Coaching pilot are liv
 
 ## Current working state
 
-QuesIQ-dev is on codex/interview-mobile at `a8f85cc`; mobile build source and restricted Coaching backend are committed/pushed. The dedicated Render service remains live at `a613939` with auto-deploy off.
+QuesIQ-dev is on `codex/interview-mobile`; the 2026-10-06 signed iPhone build used `a8f85cc`, and the restricted Coaching backend remains deployed at `a613939` with auto-deploy off. Later local source is not in that signed build.
 
 - Resend replaces Brevo in the shared account-email adapter and Interview configuration gate. Local tests, lint and production build pass. No schema/dependency changes.
 - Hosted quesiq-interview-api retains Resend onboarding and runs the owner Coaching pilot at `a613939` (deploy `dep-dasnhlg473hc7394d80g`). Health200 and blocked Study/dev-session404 passed. Auto-deploy remains off; environment updates can trigger deployment.
@@ -32,7 +34,7 @@ QuesIQ-dev is on codex/interview-mobile at `a8f85cc`; mobile build source and re
 
 ## Next steps
 
-1. Install signed build 0.1.0 (2) on the registered iPhone from the Expo build page. Start the desktop launcher (option 5 for hotel/travel), then retest Coaching microphone, playback and connection cleanup. Record actual device behavior before accepting the physical gate.
+1. When the user has iPhone time, load the current JavaScript through the development client and desktop launcher (option 5 for hotel/travel); retest first microphone permission, Coaching playback, and connection cleanup. A future signed build must include the final source for release acceptance. Record actual device behavior before accepting the physical gate.
 2. Reconcile final account state without repeating email-delivery setup: both links were user-tested, but prior automated checks saw Gmail old-password200/refresh200 and Hotmail login401. Do not request passwords in chat or resend emails automatically.
 3. Continue through docs/rebuild/INTERVIEW_V1_REMAINING_GATES.md. Only the configured owner account and Coaching mode have paid AI admission; broader voice, release and provider billing gates remain open.
 
