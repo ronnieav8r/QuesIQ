@@ -4,6 +4,8 @@ Last verified: 2026-11-06. Scope: local Interview regression, browser and Androi
 
 ## Current phase
 
+- 2026-11-06 SDK 57 patch checkpoint: `npx expo-doctor` now passes 21/21 after aligning ten mobile Expo packages. Mobile 179 tests, typecheck, lint (0 errors), 46/46 Interview browser journeys, iOS Hermes export, x86_64 Android debug build, and the rebuilt APK's two Maestro flows passed. An npm production-dependency audit reports 25 advisories (8 low, 5 moderate, 8 high, 4 critical); shared Next/Auth/Zod versions were unchanged by this update, and the reported Expo Router fix crosses to SDK 58. Resolve and review advisories before release. No new signed iPhone build, paid call, or deployment. See the execution ledger and remaining-gates register.
+
 - 2026-11-06 native forms checkpoint: combined Maestro run passed 2/2 flows. It also verified unsaved target Keep editing/Discard, Android resume picker cancellation, and Saved questions; local API logs showed no preparation, Story Lab, or session write. `E2E_AI_MODE` does not generally mock mobile provider calls, so the flows remain nonpaid and avoid Start live practice. See [Maestro record](docs/rebuild/INTERVIEW_MAESTRO_LOCAL_2026-11-06.md).
 
 - 2026-11-06 native Maestro checkpoint: `npm run test:mobile:maestro` passed on the headless Android emulator against the local API. The repeatable flow covers all five tabs, all four Practice mode selections, Progress, and Story Lab draft retention/discard. It performs no saved content or practice-session write. [Setup and limits](docs/rebuild/INTERVIEW_MAESTRO_LOCAL_2026-11-06.md). iPhone and audio gates remain open.
