@@ -1,7 +1,7 @@
 appId: com.quesiq.interview
 name: Interview native navigation against the local API
 ---
-# Prerequisites: local Interview API with dev auth and mock AI, Metro, an
+# Prerequisites: local Interview API with dev auth, Metro, an
 # installed Android development client, and adb reverse for 3100 and 8081.
 - launchApp
 - extendedWaitUntil:

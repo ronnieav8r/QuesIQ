@@ -1,5 +1,7 @@
 param(
-  [string]$DeviceId = 'emulator-5554'
+  [string]$DeviceId = 'emulator-5554',
+  [ValidateSet('all', 'navigation', 'forms', 'recovery')]
+  [string]$Flow = 'all'
 )
 
 Set-StrictMode -Version Latest
@@ -73,9 +75,16 @@ if ($LASTEXITCODE -ne 0) { throw 'The Android development client did not accept 
 $outputDir = Join-Path $repoRoot '.codex-local\maestro-navigation-run'
 $navigationFlow = Join-Path $repoRoot '.maestro\interview-native-navigation.yaml'
 $formsFlow = Join-Path $repoRoot '.maestro\interview-native-forms.yaml'
+$recoveryFlow = Join-Path $repoRoot '.maestro\interview-native-process-recovery.yaml'
+$selectedFlows = @(switch ($Flow) {
+  'navigation' { @($navigationFlow) }
+  'forms' { @($formsFlow) }
+  'recovery' { @($recoveryFlow) }
+  default { @($navigationFlow, $formsFlow, $recoveryFlow) }
+})
 Push-Location $repoRoot
 try {
-  & $maestro test --udid $DeviceId --no-ansi --test-output-dir $outputDir $navigationFlow $formsFlow
+  & $maestro test --udid $DeviceId --no-ansi --test-output-dir $outputDir @selectedFlows
   $testExitCode = $LASTEXITCODE
 } finally {
   Pop-Location

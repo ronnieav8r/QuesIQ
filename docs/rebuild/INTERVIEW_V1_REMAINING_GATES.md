@@ -1,5 +1,7 @@
 # Interview V1 remaining gates
 
+- 2026-11-06 Android process check: Maestro verified a background process kill followed by reopening the Expo development client and local Metro server; Home returned without a visible active-answer control. Active microphone cleanup, saved-session durability, signed build behavior, and physical-device recovery are still open.
+
 - 2026-11-06 dependency patch update: Expo Doctor 21/21 and the full local regression, iOS Hermes export, Android build, and rebuilt-APK Maestro flows pass. `npm audit --omit=dev` still reports 25 production-tree advisories (8 low, 5 moderate, 8 high, 4 critical); review each against actual app exposure and resolve or accept with evidence before release. Shared Next/Auth/Zod versions were unchanged in this patch pass. npm proposes Expo Router 58 for its reported high finding, which requires a separately reviewed SDK upgrade. No physical iPhone or release acceptance follows from these local results.
 
 - 2026-11-06 local forms update: a second headless Android Maestro flow passed unsaved job-target Keep editing/Discard, resume picker cancellation, and Saved questions. The local API log showed no preparation, Story Lab, or session write; `E2E_AI_MODE` is not a general mobile provider mock, so no practice session was started. Physical-file and audio gates remain open. See [Maestro record](INTERVIEW_MAESTRO_LOCAL_2026-11-06.md).

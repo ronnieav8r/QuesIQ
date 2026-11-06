@@ -1,0 +1,26 @@
+appId: com.quesiq.interview
+name: Interview native recovery after Android process death
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Ready, Dev Admin"
+    timeout: 120000
+- tapOn: "Practice"
+- assertVisible: "Choose your focus. Practice one honest answer at a time."
+- tapOn: "First Impression"
+- assertVisible:
+    text: "First Impression"
+    checked: true
+- pressKey: Home
+- killApp
+- launchApp:
+    stopApp: false
+- openLink:
+    link: "quesiq-interview://expo-development-client/?url=http%3A%2F%2F127.0.0.1%3A8081"
+- tapOn: "http://127.0.0.1:8081"
+- extendedWaitUntil:
+    visible: "Practice"
+    timeout: 120000
+- tapOn: "Home"
+- assertVisible: "Ready, Dev Admin"
+- assertNotVisible: "Done answering"
