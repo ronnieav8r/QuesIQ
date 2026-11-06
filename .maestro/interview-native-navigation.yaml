@@ -1,0 +1,64 @@
+appId: com.quesiq.interview
+name: Interview native navigation against the local API
+---
+# Prerequisites: local Interview API with dev auth and mock AI, Metro, an
+# installed Android development client, and adb reverse for 3100 and 8081.
+- launchApp
+- extendedWaitUntil:
+    visible: "Ready, Dev Admin"
+    timeout: 120000
+- assertVisible: "Recommended next"
+- tapOn: "Practice"
+- assertVisible: "Choose your focus. Practice one honest answer at a time."
+- assertVisible: "General practice / no target"
+- tapOn: "First Impression"
+- assertVisible:
+    text: "First Impression"
+    checked: true
+- tapOn: "Rapid Fire"
+- assertVisible:
+    text: "Rapid Fire"
+    checked: true
+- scrollUntilVisible:
+    element: "Mock Interview"
+- tapOn: "Mock Interview"
+- assertVisible:
+    text: "Mock Interview"
+    checked: true
+- scrollUntilVisible:
+    element: "Coaching"
+    direction: UP
+- tapOn: "Coaching"
+- assertVisible:
+    text: "Coaching"
+    checked: true
+- tapOn: "Story Lab"
+- assertVisible: "Write facts first. AI drafting is optional."
+- assertVisible: "Add story"
+- tapOn: "Add story"
+- assertVisible: "New story"
+- tapOn: "Title"
+- inputText: "Maestro unsaved story draft"
+- back
+- tapOn: "Home"
+- tapOn: "Story Lab"
+- assertVisible: "New story"
+- assertVisible: "Maestro unsaved story draft"
+- tapOn: "Stories"
+- assertVisible: "Discard unsaved material?"
+- tapOn: "Keep editing"
+- assertVisible: "New story"
+- tapOn: "Stories"
+- tapOn: "Discard"
+- assertVisible: "Add story"
+- assertNotVisible: "Maestro unsaved story draft"
+- tapOn: "History"
+- assertVisible: "View progress"
+- tapOn: "View progress"
+- assertVisible: "Practice counts"
+- back
+- tapOn: "Me"
+- assertVisible: "Interview profile"
+- assertVisible: "Dev Admin"
+- tapOn: "Home"
+- assertVisible: "Ready, Dev Admin"

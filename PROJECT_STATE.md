@@ -4,6 +4,8 @@ Last verified: 2026-11-06. Scope: local Interview regression, browser and Androi
 
 ## Current phase
 
+- 2026-11-06 native Maestro checkpoint: `npm run test:mobile:maestro` passed on the headless Android emulator against the local API. The repeatable flow covers all five tabs, all four Practice mode selections, Progress, and Story Lab draft retention/discard. It performs no saved content or practice-session write. [Setup and limits](docs/rebuild/INTERVIEW_MAESTRO_LOCAL_2026-11-06.md). iPhone and audio gates remain open.
+
 - 2026-11-06 local checkpoint: fixed Coaching ending when iOS briefly reports `inactive` during first microphone permission; a true `background` transition still ends capture and stops a late grant. Mobile 26 suites/179 tests, mobile typecheck/lint (0 errors), root lint, readiness (41 pass/2 manual warnings/0 fail), and 46/46 browser journeys pass. An x86_64 Android debug APK compiled and opened against the local API in a headless emulator; Home, Practice, Story Lab, History and Me rendered. This is local Android smoke evidence, not physical iPhone microphone, speaker or hotel-tunnel acceptance. No paid provider calls, hosted deployment, or iPhone build. See [execution ledger](docs/rebuild/INTERVIEW_EXECUTION_STATUS.md).
 
 - 2026-10-06 signed iPhone build 0.1.0 (2) succeeded: [Expo build 7007ded7](https://expo.dev/accounts/a2rks-llc/projects/quesiq-interview/builds/7007ded7-0a24-4dd1-b442-a819385f03bd), source `a8f85cc`, registered iPhone provisioned. IPA inspection confirmed bundle ID, version/build, microphone declaration and signing profile. This development client needs Metro through the desktop launcher; install and physical Coaching audio retest remain open. See [build record](docs/rebuild/INTERVIEW_IPHONE_BUILD_2026-10-06.md).
@@ -20,7 +22,7 @@ Last verified: 2026-11-06. Scope: local Interview regression, browser and Androi
 
 - 2026-09-23 Expo setup: created and linked @a2rks-llc/quesiq-interview (project ID 2b7b5307-d69e-4188-9392-c1e67d7d7b0d). apps/mobile/eas.json defines an internal physical-iPhone development-client profile using the hosted Interview API and EXPO_PUBLIC_DEV_AUTO_SIGN_IN=false. No cloud build, signing/provisioning change, device installation or store submission. Next: inspect build archive and confirm Apple signing/device registration before the first cloud build. EAS resolved the iOS development profile successfully; hosted /health returned HTTP 200. Run EAS commands from apps/mobile.
 
-Interview mobile v1 only. Resend and the restricted owner Coaching pilot are live. Gmail reset and Hotmail verification both have provider delivery confirmation and user link testing, while earlier automated account-state checks remain unresolved. Next focus is installing build 2 and retesting Coaching on the registered iPhone. The detailed acceptance record is docs/rebuild/INTERVIEW_EXECUTION_STATUS.md; email work is in docs/rebuild/INTERVIEW_ONBOARDING_2026-09-16.md.
+Interview mobile v1 only. Resend and the restricted owner Coaching pilot are live. Gmail reset and Hotmail verification both have provider delivery confirmation and user link testing, while earlier automated account-state checks remain unresolved. Continue local deterministic and native emulator checks while the user's iPhone is unavailable; physical Coaching acceptance remains a separate gate. The detailed acceptance record is docs/rebuild/INTERVIEW_EXECUTION_STATUS.md; email work is in docs/rebuild/INTERVIEW_ONBOARDING_2026-09-16.md.
 
 ## Current working state
 
@@ -40,7 +42,7 @@ QuesIQ-dev is on `codex/interview-mobile`; the 2026-10-06 signed iPhone build us
 
 ## Restart prompt
 
-Read this pointer, AGENTS.md and the execution ledger. Resume Interview-only physical testing from signed build 0.1.0 (2) and the launcher. Resend and the owner Coaching pilot are live; preserve the documented account-state discrepancy. Keep secrets private and do not broaden the paid pilot.
+Read this pointer, AGENTS.md and the execution ledger. Continue Interview-only local verification without the user's iPhone. Use the repeatable Maestro flow for Android UI checks; retain signed build 0.1.0 (2) and the launcher for later physical Coaching testing. Resend and the owner Coaching pilot are live; preserve the documented account-state discrepancy. Keep secrets private and do not broaden the paid pilot.
 
 ## Boundaries
 

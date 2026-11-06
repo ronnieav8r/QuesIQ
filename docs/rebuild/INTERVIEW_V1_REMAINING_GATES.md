@@ -1,5 +1,7 @@
 # Interview V1 remaining gates
 
+- 2026-11-06 native UI automation: the repeatable [Maestro flow](INTERVIEW_MAESTRO_LOCAL_2026-11-06.md) passed on a headless Android emulator for five-tab navigation, four mode selections, Progress, and unsaved Story Lab draft retention/discard. Audio, live-quality, physical-device, signed-iPhone and release gates below remain open.
+
 - 2026-11-06 local update: the first-microphone-permission `inactive` regression and true-background cleanup pass deterministic native tests; an Android emulator loaded all five tabs against the local API. Physical iPhone permission/audio/option-5 hotel travel, Android device audio, and signed-build acceptance remain open. The 2026-10-06 IPA predates the local fix; no new build or provider spend occurred. See [execution status](INTERVIEW_EXECUTION_STATUS.md).
 
 - 2026-10-06 signed iPhone development build 0.1.0 (2) succeeded at [Expo build 7007ded7](https://expo.dev/accounts/a2rks-llc/projects/quesiq-interview/builds/7007ded7-0a24-4dd1-b442-a819385f03bd). IPA/version/signing profile inspected; install and actual iPhone Coaching behavior remain unverified. See [build evidence](INTERVIEW_IPHONE_BUILD_2026-10-06.md).
@@ -7,7 +9,7 @@
 - 2026-09-27 owner Coaching pilot activated: user approved reuse of the existing OpenAI key and $20 total application allowance, accepting that it is not a provider invoice cap. Dedicated Interview Render deploy dep-dasnhlg473hc7394d80g is live at a613939; only the configured owner account and Coaching mode are enabled. Five-minute sessions, $5 session allowance, lifetime $20 admission accounting and supervised transcription shutdown apply. Build, focused lint, beta/voice-safety/pilot and execution tests passed. Hosted headless test verified WebRTC connect, generated speech, completed transcription and confirmed provider shutdown. Audio holds $1.35 and recorded text usage $0.002274 remain in the test ledger; unused review allowance released. Physical iPhone mic/option-5 retest remains open. See [pilot evidence](INTERVIEW_COACHING_PILOT_2026-09-27.md). This supersedes older statements that all paid AI is disabled; public activation and other modes remain blocked.
 
 
-Updated 2026-10-06. Local Phase7 preparation does not authorize any gate below.
+Updated 2026-11-06. Local regression and emulator verification do not authorize any gate below.
 Chained voice safeguards are implemented locally; see INTERVIEW_CHAINED_VOICE_SAFETY.md.
 The execution ledger owns local acceptance. No public-release readiness claim.
 
