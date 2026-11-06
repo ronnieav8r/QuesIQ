@@ -39,6 +39,11 @@ async function main() {
     const token = await issueMobileTokenPair({ id: owner, email: `p6-${owner}@example.test`, name: "Synthetic preparation" }); const form = new FormData(); form.set("resume", new File(["Replacement notes"], "resume.txt", { type: "text/plain" }));
     const response = await extract(new Request("http://localhost/api/mobile/v1/interview/preparation/resume/extract", { method: "POST", headers: { Authorization: `Bearer ${token.accessToken}` }, body: form }));
     assert.equal(response.status, 200); assert.equal((await response.json()).text, "Replacement notes");
+    const cachedForm = new FormData(); cachedForm.set("resume", new File(["Picked notes"], "cache-uuid.txt", { type: "text/plain" })); cachedForm.set("originalName", "Selected Resume.txt");
+    const cachedResponse = await extract(new Request("http://localhost/extract", { method: "POST", headers: { Authorization: `Bearer ${token.accessToken}` }, body: cachedForm }));
+    assert.equal(cachedResponse.status, 200);
+    const cachedReview = await cachedResponse.json() as { name: string; text: string };
+    assert.equal(cachedReview.name, "Selected Resume.txt"); assert.equal(cachedReview.text, "Picked notes");
     assert.equal((await readPreparation(owner)).profile?.resumeText, original, "Extraction replaced confirmed resume");
     const badForm = new FormData(); badForm.set("resume", new File(["junk"], "resume.pdf", { type: "application/pdf" }));
     assert.equal((await extract(new Request("http://localhost/extract", { method: "POST", headers: { Authorization: `Bearer ${token.accessToken}` }, body: badForm }))).status, 400);

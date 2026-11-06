@@ -31,7 +31,7 @@ name: Interview native nonpaid forms and cancellation
 - scrollUntilVisible:
     element: "Choose resume file"
 - tapOn: "Choose resume file"
-- assertVisible: "Recent"
+- assertVisible: "Show roots"
 - back
 - assertVisible: "Choose resume file"
 - tapOn: "Practice"

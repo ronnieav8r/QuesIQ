@@ -18,8 +18,12 @@ export async function POST(request: Request) {
     const form = await new Response(Buffer.concat(chunks), { headers: { "Content-Type": request.headers.get("content-type") || "" } }).formData();
     const file = form.get("resume");
     if (!(file instanceof File)) return mobileApiError("missing_file", "Choose a resume file.", 400);
-    const result = await extractResumeForReview(file.name, file.type, Buffer.from(await file.arrayBuffer()));
-    return NextResponse.json({ ...result, name: file.name.slice(0, 255), mimeType: file.type, size: file.size });
+    // Expo's multipart File uses the picker cache filename; retain the original
+    // document name separately for type validation and the review label.
+    const pickedName = form.get("originalName");
+    const name = typeof pickedName === "string" && pickedName.length > 0 && pickedName.length <= 255 && !/[\\/]/.test(pickedName) ? pickedName : file.name;
+    const result = await extractResumeForReview(name, file.type, Buffer.from(await file.arrayBuffer()));
+    return NextResponse.json({ ...result, name: name.slice(0, 255), mimeType: file.type, size: file.size });
   } catch (error) {
     if (error instanceof InterviewLimitError) return NextResponse.json({ error: { code: error.code, message: error.message, retryable: false, requestId: crypto.randomUUID(), limit: error.outcome } }, { status: error.status });
     return mobileApiError("extraction_failed", error instanceof Error ? error.message : "Resume could not be read. Paste its text instead.", 400);

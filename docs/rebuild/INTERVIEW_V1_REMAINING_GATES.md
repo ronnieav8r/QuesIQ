@@ -1,5 +1,7 @@
 # Interview V1 remaining gates
 
+- 2026-11-06 text resume update: a real `.txt` file passed Android emulator picker, local extraction, review and discard after the native multipart fix. PDF/DOCX actual picker uploads and iPhone file handling remain unverified; parser unit tests cover their content handling only. The source fix is local and is absent from the older signed IPA.
+
 - 2026-11-06 security update: local Next/Auth.js/Zod and compatible transitive patches removed the four critical npm audit entries; 15 findings remain, including three high entries in an Expo Router/query-string/decoder chain. See [dependency audit](INTERVIEW_DEPENDENCY_AUDIT_2026-11-06.md). This is local source only; release exposure triage and compatibility review remain open.
 
 - 2026-11-06 Android process check: Maestro verified a background process kill followed by reopening the Expo development client and local Metro server; Home returned without a visible active-answer control. Active microphone cleanup, saved-session durability, signed build behavior, and physical-device recovery are still open.
@@ -36,7 +38,7 @@ may proceed without a support response; live safeguards and paid-test gates rema
 | Android physical operation | Unrun | Install an approved build on an identified device; verify microphone/speaker, Bluetooth routes, interruptions, reconnect and WiFi/cellular transitions |
 | iPhone signing/installation | Signed development IPA verified; install unverified | Build 0.1.0 (2) `7007ded7` succeeded for the registered iPhone. Inspect the build/install link and test actual microphone, speaker and hotel tunnel on-device. Development JavaScript requires Metro. See INTERVIEW_IPHONE_BUILD_2026-10-06.md. |
 | Native durability | Unrun physically | Process-kill/reopen, disk failure and interrupted saves; verify committed text, account isolation and no automatic microphone restart |
-| File preparation | Android emulator cancellation passed; unrun physically | Picker permission/cancellation, temporary-copy cleanup and actual resume formats on Android/iPhone |
+| File preparation | Android emulator cancellation and `.txt` extraction/review/discard passed; physical and other formats open | Test actual PDF/DOCX picker uploads and file-copy cleanup on emulator, then Android/iPhone devices; preserve review-before-confirm and account isolation |
 | Accessibility/input | September12 local fixes/tests accepted; physical checks open | Screen reader, focus order, dynamic text, keyboard avoidance, touch targets and device navigation across all five tabs/four modes |
 | Latency/battery/thermal | Unmeasured | Identified device/OS/build/network and sample counts; first-audio P50/P95, failures/recovery, sustained usage and thermal behavior |
 | Hosted backend/auth | Render/Supabase and Resend live; final account/device checks open | Gmail/Hotmail provider delivery and user link testing confirmed. Reconcile earlier old-password/refresh and Hotmail-login results in onboarding record; verify phone reachability separately. |

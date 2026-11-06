@@ -74,10 +74,12 @@ function MeForm({ bootstrap }: { bootstrap: { profile?: InterviewContext; user: 
       const picked = await DocumentPicker.getDocumentAsync({ copyToCacheDirectory: true, type: ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "text/plain", "text/markdown"] });
       if (picked.canceled || !picked.assets[0]) return;
       const asset = picked.assets[0];
-      copied = asset.uri.startsWith(Paths.cache.uri.endsWith("/") ? Paths.cache.uri : `${Paths.cache.uri}/`) ? new File(asset.uri) : undefined;
+      const uploadFile = new File(asset.uri);
+      copied = asset.uri.startsWith(Paths.cache.uri.endsWith("/") ? Paths.cache.uri : `${Paths.cache.uri}/`) ? uploadFile : undefined;
       if (owner !== accountRef.current || !mountedRef.current) return;
-      if (asset.size && asset.size > 2 * 1024 * 1024) throw new Error("Resume must be 2 MB or smaller. Paste text instead.");
-      const form = new FormData(); form.append("resume", { name: asset.name, type: asset.mimeType || "application/octet-stream", uri: asset.uri } as unknown as Blob); const response = await fetchWithAuth("/api/mobile/v1/interview/preparation/resume/extract", { body: form, method: "POST" }); const extracted = await parseApiResponse<ExtractedResume>(response); if (accountRef.current === owner && mountedRef.current) { setResumeDraft(extracted); setResumeText(extracted.text); }
+      if ((asset.size ?? uploadFile.size) > 2 * 1024 * 1024) throw new Error("Resume must be 2 MB or smaller. Paste text instead.");
+      // Expo's fetch serializer reads File.bytes(); URI-shaped React Native parts are unsupported.
+      const form = new FormData(); form.append("resume", uploadFile); form.append("originalName", asset.name); const response = await fetchWithAuth("/api/mobile/v1/interview/preparation/resume/extract", { body: form, method: "POST" }); const extracted = await parseApiResponse<ExtractedResume>(response); if (accountRef.current === owner && mountedRef.current) { setResumeDraft(extracted); setResumeText(extracted.text); }
     }
     catch (cause) { if (accountRef.current === owner && mountedRef.current) { setMessage(cause instanceof Error ? cause.message : "Resume could not be read. Paste its text instead."); setError(true); } }
     finally { try { copied?.delete(); } catch { /* Only remove a verified picker cache copy. */ } busyRef.current = false; if (accountRef.current === owner && mountedRef.current) setBusy(false); }

@@ -4,6 +4,8 @@ Last verified: 2026-11-06. Scope: local Interview regression, browser and Androi
 
 ## Current phase
 
+- 2026-11-06 local stopping point: fixed Android native resume upload after a real picker run exposed Expo's unsupported URI-shaped multipart part; preserved the picker filename separately. A fictional text file now extracts and appears in review, then is discarded without a preparation save. Combined headless Android Maestro passed 4/4 flows in 4m26s; preparation services, mobile 179 tests, root/mobile typecheck, root lint and mobile lint (0 errors/62 warnings) pass. The local API and Metro are stopped; the fixture was removed. See [Maestro record](docs/rebuild/INTERVIEW_MAESTRO_LOCAL_2026-11-06.md) and [execution ledger](docs/rebuild/INTERVIEW_EXECUTION_STATUS.md). The old signed iPhone IPA and hosted service do not contain this local fix.
+
 - 2026-11-06 dependency security checkpoint: locally patched Next, Auth.js, Zod and compatible transitive packages. `npm audit --omit=dev` decreased from 25 findings (4 critical/8 high) to 15 (0 critical/3 high); the remaining high entries are one Expo Router/query-string/decoder chain whose npm fix crosses to Router 58. Mobile 179 tests, full Interview gate including 46 browser journeys, Next production build, static readiness, and Expo Doctor passed at the stages recorded in the [audit](docs/rebuild/INTERVIEW_DEPENDENCY_AUDIT_2026-11-06.md). No hosted deployment or signed iPhone build; release triage remains open.
 
 - 2026-11-06 process recovery checkpoint: added a third headless Android Maestro flow. After background process death, the Expo development client requires reopening the local Metro server; the corrected focused flow passed and Home rendered with no active-answer control. This is a development-client UI check, not active microphone or signed-device recovery. See the Maestro record.
@@ -44,13 +46,13 @@ QuesIQ-dev is on `codex/interview-mobile`; the 2026-10-06 signed iPhone build us
 
 ## Next steps
 
-1. When the user has iPhone time, load the current JavaScript through the development client and desktop launcher (option 5 for hotel/travel); retest first microphone permission, Coaching playback, and connection cleanup. A future signed build must include the final source for release acceptance. Record actual device behavior before accepting the physical gate.
-2. Reconcile final account state without repeating email-delivery setup: both links were user-tested, but prior automated checks saw Gmail old-password200/refresh200 and Hotmail login401. Do not request passwords in chat or resend emails automatically.
-3. Continue through docs/rebuild/INTERVIEW_V1_REMAINING_GATES.md. Only the configured owner account and Coaching mode have paid AI admission; broader voice, release and provider billing gates remain open.
+1. When local work resumes, export the current iOS Hermes bundle after the resume fix, then use disposable PDF/DOCX files to check actual Android picker uploads, review labels, and cache cleanup. Parser unit tests already pass for both formats; the physical picker path has only been exercised with `.txt`. Keep the local API in dev-auth mode and do not start live practice or AI summary generation.
+2. Triage the 15 remaining `npm audit --omit=dev` findings against actual Interview exposure. The three high entries are one Expo Router/query-string/decoder chain; review SDK compatibility and routing before any major update. Reconcile final account state without repeating email delivery setup: both links were user-tested, but earlier automated checks saw Gmail old-password200/refresh200 and Hotmail login401. Do not request passwords in chat or resend emails automatically.
+3. When the user has iPhone time, load current JavaScript through the development client and desktop launcher (option 5 for hotel/travel); retest first microphone permission, Coaching playback, connection cleanup, and resume file handling. A future signed build must include the final source for release acceptance. Record actual device behavior before accepting the physical gate. Only the configured owner account and Coaching mode have paid AI admission; broader voice, billing and release gates remain open.
 
 ## Restart prompt
 
-Read this pointer, AGENTS.md and the execution ledger. Continue Interview-only local verification without the user's iPhone. Use the repeatable Maestro flow for Android UI checks; retain signed build 0.1.0 (2) and the launcher for later physical Coaching testing. Resend and the owner Coaching pilot are live; preserve the documented account-state discrepancy. Keep secrets private and do not broaden the paid pilot.
+Work is paused at the user's request after the 2026-11-06 local resume checkpoint. Read this pointer, AGENTS.md and the execution ledger when resuming. Continue Interview-only local verification without the user's iPhone. Use the four-flow Maestro suite for Android UI checks; retain signed build 0.1.0 (2) and the launcher for later physical Coaching testing. Resend and the owner Coaching pilot are live; preserve the documented account-state discrepancy. Keep secrets private and do not broaden the paid pilot.
 
 ## Boundaries
 
