@@ -1,8 +1,10 @@
 # Interview V1 remaining gates
 
+- 2026-11-06 security update: local Next/Auth.js/Zod and compatible transitive patches removed the four critical npm audit entries; 15 findings remain, including three high entries in an Expo Router/query-string/decoder chain. See [dependency audit](INTERVIEW_DEPENDENCY_AUDIT_2026-11-06.md). This is local source only; release exposure triage and compatibility review remain open.
+
 - 2026-11-06 Android process check: Maestro verified a background process kill followed by reopening the Expo development client and local Metro server; Home returned without a visible active-answer control. Active microphone cleanup, saved-session durability, signed build behavior, and physical-device recovery are still open.
 
-- 2026-11-06 dependency patch update: Expo Doctor 21/21 and the full local regression, iOS Hermes export, Android build, and rebuilt-APK Maestro flows pass. `npm audit --omit=dev` still reports 25 production-tree advisories (8 low, 5 moderate, 8 high, 4 critical); review each against actual app exposure and resolve or accept with evidence before release. Shared Next/Auth/Zod versions were unchanged in this patch pass. npm proposes Expo Router 58 for its reported high finding, which requires a separately reviewed SDK upgrade. No physical iPhone or release acceptance follows from these local results.
+- 2026-11-06 SDK patch baseline: Expo Doctor 21/21 and the full local regression, iOS Hermes export, Android build, and rebuilt-APK Maestro flows passed. At that checkpoint, `npm audit --omit=dev` reported 25 findings (8 low, 5 moderate, 8 high, 4 critical); the later security update above reduced this count. Shared Next/Auth/Zod versions were unchanged in the SDK-only pass. No physical iPhone or release acceptance follows from these local results.
 
 - 2026-11-06 local forms update: a second headless Android Maestro flow passed unsaved job-target Keep editing/Discard, resume picker cancellation, and Saved questions. The local API log showed no preparation, Story Lab, or session write; `E2E_AI_MODE` is not a general mobile provider mock, so no practice session was started. Physical-file and audio gates remain open. See [Maestro record](INTERVIEW_MAESTRO_LOCAL_2026-11-06.md).
 
@@ -41,7 +43,7 @@ may proceed without a support response; live safeguards and paid-test gates rema
 | Privacy/retention/deletion | Release review pending | Review actual collection/retention, account deletion across product and usage records, backups, provider disclosure and user-facing policy URLs |
 | Store/distribution | Not prepared for submission | Signed artifacts, store assets/metadata, support URLs, sign-in requirements and platform declarations reviewed against current requirements |
 | Release operations | Not authorized | Reviewed commit/integration, staging migration and restore rehearsal, secrets/configuration ownership, monitoring, rollback and rollout decision |
-| Dependency security | Review pending | Triage the 25 current production-tree npm audit findings against actual exposure; update or document accepted risk with regression evidence. An Expo Router 58 jump needs SDK compatibility review. |
+| Dependency security | Local patch accepted; release review pending | `npm audit --omit=dev` now reports 15 findings (7 low, 5 moderate, 3 high, 0 critical). Triage actual exposure; review the Expo Router/query-string/decoder chain and any SDK 58 move with routing regressions before release. See dependency audit. |
 
 September12 local accessibility/input review: [scope and evidence](INTERVIEW_LOCAL_ACCESSIBILITY_REVIEW_2026-09-12.md). Sign-in, microphone state and save recovery defects are fixed with deterministic coverage; this does not close physical accessibility acceptance. Accepted baseline is committed locally as ec0118c; push/integration and operational release remain separate.
 

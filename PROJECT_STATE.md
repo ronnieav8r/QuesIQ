@@ -4,6 +4,8 @@ Last verified: 2026-11-06. Scope: local Interview regression, browser and Androi
 
 ## Current phase
 
+- 2026-11-06 dependency security checkpoint: locally patched Next, Auth.js, Zod and compatible transitive packages. `npm audit --omit=dev` decreased from 25 findings (4 critical/8 high) to 15 (0 critical/3 high); the remaining high entries are one Expo Router/query-string/decoder chain whose npm fix crosses to Router 58. Mobile 179 tests, full Interview gate including 46 browser journeys, Next production build, static readiness, and Expo Doctor passed at the stages recorded in the [audit](docs/rebuild/INTERVIEW_DEPENDENCY_AUDIT_2026-11-06.md). No hosted deployment or signed iPhone build; release triage remains open.
+
 - 2026-11-06 process recovery checkpoint: added a third headless Android Maestro flow. After background process death, the Expo development client requires reopening the local Metro server; the corrected focused flow passed and Home rendered with no active-answer control. This is a development-client UI check, not active microphone or signed-device recovery. See the Maestro record.
 
 - 2026-11-06 SDK 57 patch checkpoint: `npx expo-doctor` now passes 21/21 after aligning ten mobile Expo packages. Mobile 179 tests, typecheck, lint (0 errors), 46/46 Interview browser journeys, iOS Hermes export, x86_64 Android debug build, and the rebuilt APK's two Maestro flows passed. An npm production-dependency audit reports 25 advisories (8 low, 5 moderate, 8 high, 4 critical); shared Next/Auth/Zod versions were unchanged by this update, and the reported Expo Router fix crosses to SDK 58. Resolve and review advisories before release. No new signed iPhone build, paid call, or deployment. See the execution ledger and remaining-gates register.
