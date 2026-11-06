@@ -1,0 +1,43 @@
+appId: com.quesiq.interview
+name: Interview native nonpaid forms and cancellation
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Ready, Dev Admin"
+    timeout: 120000
+- tapOn: "Me"
+- scrollUntilVisible:
+    element: "Add job target"
+- tapOn: "Add job target"
+- scrollUntilVisible:
+    element: "Target role"
+- tapOn: "Target role"
+- inputText: "Maestro unsaved target"
+- back
+- scrollUntilVisible:
+    element: "Cancel editing"
+    direction: UP
+- tapOn: "Cancel editing"
+- assertVisible: "Discard unsaved target?"
+- tapOn: "Keep editing"
+- scrollUntilVisible:
+    element: "Maestro unsaved target"
+- scrollUntilVisible:
+    element: "Cancel editing"
+    direction: UP
+- tapOn: "Cancel editing"
+- tapOn: "Discard"
+- assertVisible: "Add job target"
+- scrollUntilVisible:
+    element: "Choose resume file"
+- tapOn: "Choose resume file"
+- assertVisible: "Recent"
+- back
+- assertVisible: "Choose resume file"
+- tapOn: "Practice"
+- tapOn: "Saved questions and Practice next"
+- assertVisible: "Refresh saved questions"
+- scrollUntilVisible:
+    element: "Search questions"
+- back
+- assertVisible: "General practice / no target"

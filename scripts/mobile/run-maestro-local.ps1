@@ -71,13 +71,14 @@ $launchUrl = 'quesiq-interview://expo-development-client/?url=http%3A%2F%2F127.0
 if ($LASTEXITCODE -ne 0) { throw 'The Android development client did not accept the local Metro launch URL.' }
 
 $outputDir = Join-Path $repoRoot '.codex-local\maestro-navigation-run'
-$flow = Join-Path $repoRoot '.maestro\interview-native-navigation.yaml'
+$navigationFlow = Join-Path $repoRoot '.maestro\interview-native-navigation.yaml'
+$formsFlow = Join-Path $repoRoot '.maestro\interview-native-forms.yaml'
 Push-Location $repoRoot
 try {
-  & $maestro test --udid $DeviceId --no-ansi --test-output-dir $outputDir $flow
+  & $maestro test --udid $DeviceId --no-ansi --test-output-dir $outputDir $navigationFlow $formsFlow
   $testExitCode = $LASTEXITCODE
 } finally {
   Pop-Location
 }
-if ($testExitCode -ne 0) { throw "Maestro navigation failed. Debug artifacts: $outputDir" }
-Write-Host "Maestro navigation passed. Debug artifacts: $outputDir"
+if ($testExitCode -ne 0) { throw "Maestro native flows failed. Debug artifacts: $outputDir" }
+Write-Host "Maestro native flows passed. Debug artifacts: $outputDir"

@@ -1,5 +1,7 @@
 # Interview V1 remaining gates
 
+- 2026-11-06 local forms update: a second headless Android Maestro flow passed unsaved job-target Keep editing/Discard, resume picker cancellation, and Saved questions. The local API log showed no preparation, Story Lab, or session write; `E2E_AI_MODE` is not a general mobile provider mock, so no practice session was started. Physical-file and audio gates remain open. See [Maestro record](INTERVIEW_MAESTRO_LOCAL_2026-11-06.md).
+
 - 2026-11-06 native UI automation: the repeatable [Maestro flow](INTERVIEW_MAESTRO_LOCAL_2026-11-06.md) passed on a headless Android emulator for five-tab navigation, four mode selections, Progress, and unsaved Story Lab draft retention/discard. Audio, live-quality, physical-device, signed-iPhone and release gates below remain open.
 
 - 2026-11-06 local update: the first-microphone-permission `inactive` regression and true-background cleanup pass deterministic native tests; an Android emulator loaded all five tabs against the local API. Physical iPhone permission/audio/option-5 hotel travel, Android device audio, and signed-build acceptance remain open. The 2026-10-06 IPA predates the local fix; no new build or provider spend occurred. See [execution status](INTERVIEW_EXECUTION_STATUS.md).
@@ -28,7 +30,7 @@ may proceed without a support response; live safeguards and paid-test gates rema
 | Android physical operation | Unrun | Install an approved build on an identified device; verify microphone/speaker, Bluetooth routes, interruptions, reconnect and WiFi/cellular transitions |
 | iPhone signing/installation | Signed development IPA verified; install unverified | Build 0.1.0 (2) `7007ded7` succeeded for the registered iPhone. Inspect the build/install link and test actual microphone, speaker and hotel tunnel on-device. Development JavaScript requires Metro. See INTERVIEW_IPHONE_BUILD_2026-10-06.md. |
 | Native durability | Unrun physically | Process-kill/reopen, disk failure and interrupted saves; verify committed text, account isolation and no automatic microphone restart |
-| File preparation | Unrun physically | Picker permission/cancellation, temporary-copy cleanup and actual resume formats on Android/iPhone |
+| File preparation | Android emulator cancellation passed; unrun physically | Picker permission/cancellation, temporary-copy cleanup and actual resume formats on Android/iPhone |
 | Accessibility/input | September12 local fixes/tests accepted; physical checks open | Screen reader, focus order, dynamic text, keyboard avoidance, touch targets and device navigation across all five tabs/four modes |
 | Latency/battery/thermal | Unmeasured | Identified device/OS/build/network and sample counts; first-audio P50/P95, failures/recovery, sustained usage and thermal behavior |
 | Hosted backend/auth | Render/Supabase and Resend live; final account/device checks open | Gmail/Hotmail provider delivery and user link testing confirmed. Reconcile earlier old-password/refresh and Hotmail-login results in onboarding record; verify phone reachability separately. |

@@ -14,7 +14,7 @@
     "mobile:android:emulator": "node scripts/mobile/start-android-emulator.mjs",
     "mobile:android:prepare": "node scripts/mobile/prepare-android-local.mjs",
     "mobile:android:proof-log": "node scripts/mobile/capture-android-proof-log.mjs",
-    "test:mobile:maestro": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/mobile/run-maestro-navigation.ps1",
+    "test:mobile:maestro": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/mobile/run-maestro-local.ps1",
     "build": "next build",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node scripts/db-migrate.mjs",

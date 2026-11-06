@@ -4,6 +4,8 @@ Last verified: 2026-11-06. Scope: local Interview regression, browser and Androi
 
 ## Current phase
 
+- 2026-11-06 native forms checkpoint: combined Maestro run passed 2/2 flows. It also verified unsaved target Keep editing/Discard, Android resume picker cancellation, and Saved questions; local API logs showed no preparation, Story Lab, or session write. `E2E_AI_MODE` does not generally mock mobile provider calls, so the flows remain nonpaid and avoid Start live practice. See [Maestro record](docs/rebuild/INTERVIEW_MAESTRO_LOCAL_2026-11-06.md).
+
 - 2026-11-06 native Maestro checkpoint: `npm run test:mobile:maestro` passed on the headless Android emulator against the local API. The repeatable flow covers all five tabs, all four Practice mode selections, Progress, and Story Lab draft retention/discard. It performs no saved content or practice-session write. [Setup and limits](docs/rebuild/INTERVIEW_MAESTRO_LOCAL_2026-11-06.md). iPhone and audio gates remain open.
 
 - 2026-11-06 local checkpoint: fixed Coaching ending when iOS briefly reports `inactive` during first microphone permission; a true `background` transition still ends capture and stops a late grant. Mobile 26 suites/179 tests, mobile typecheck/lint (0 errors), root lint, readiness (41 pass/2 manual warnings/0 fail), and 46/46 browser journeys pass. An x86_64 Android debug APK compiled and opened against the local API in a headless emulator; Home, Practice, Story Lab, History and Me rendered. This is local Android smoke evidence, not physical iPhone microphone, speaker or hotel-tunnel acceptance. No paid provider calls, hosted deployment, or iPhone build. See [execution ledger](docs/rebuild/INTERVIEW_EXECUTION_STATUS.md).
