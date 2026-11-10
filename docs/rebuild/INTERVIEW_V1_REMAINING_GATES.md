@@ -1,6 +1,8 @@
 # Interview V1 remaining gates
 
-- 2026-11-06 text resume update: a real `.txt` file passed Android emulator picker, local extraction, review and discard after the native multipart fix. PDF/DOCX actual picker uploads and iPhone file handling remain unverified; parser unit tests cover their content handling only. The source fix is local and is absent from the older signed IPA.
+- 2026-11-10 local follow-up: current-code iOS Hermes export passed. Six Android Maestro flows passed, including actual text/PDF/DOCX picker extraction, filename review and discard. A focused rerun passed with a Word-generated DOCX; no matching fixture remained in emulator Downloads or app cache. These are emulator and bundle checks, not signed iPhone, audio, or release acceptance. The 15 dependency entries were mapped to five underlying advisories; Expo Router's decoder path remains a possible native-link availability risk. See [Maestro](INTERVIEW_MAESTRO_LOCAL_2026-11-06.md) and [dependency review](INTERVIEW_DEPENDENCY_AUDIT_2026-11-06.md).
+
+- 2026-11-06 text resume update: a real `.txt` file passed Android emulator picker, local extraction, review and discard after the native multipart fix. At that date, PDF/DOCX actual picker uploads were unverified; the November 10 update above closes the emulator-format gap. iPhone file handling remains unverified, and the source fix is absent from the older signed IPA.
 
 - 2026-11-06 security update: local Next/Auth.js/Zod and compatible transitive patches removed the four critical npm audit entries; 15 findings remain, including three high entries in an Expo Router/query-string/decoder chain. See [dependency audit](INTERVIEW_DEPENDENCY_AUDIT_2026-11-06.md). This is local source only; release exposure triage and compatibility review remain open.
 
@@ -19,7 +21,7 @@
 - 2026-09-27 owner Coaching pilot activated: user approved reuse of the existing OpenAI key and $20 total application allowance, accepting that it is not a provider invoice cap. Dedicated Interview Render deploy dep-dasnhlg473hc7394d80g is live at a613939; only the configured owner account and Coaching mode are enabled. Five-minute sessions, $5 session allowance, lifetime $20 admission accounting and supervised transcription shutdown apply. Build, focused lint, beta/voice-safety/pilot and execution tests passed. Hosted headless test verified WebRTC connect, generated speech, completed transcription and confirmed provider shutdown. Audio holds $1.35 and recorded text usage $0.002274 remain in the test ledger; unused review allowance released. Physical iPhone mic/option-5 retest remains open. See [pilot evidence](INTERVIEW_COACHING_PILOT_2026-09-27.md). This supersedes older statements that all paid AI is disabled; public activation and other modes remain blocked.
 
 
-Updated 2026-11-06. Local regression and emulator verification do not authorize any gate below.
+Updated 2026-11-10. Local regression and emulator verification do not authorize any gate below.
 Chained voice safeguards are implemented locally; see INTERVIEW_CHAINED_VOICE_SAFETY.md.
 The execution ledger owns local acceptance. No public-release readiness claim.
 
@@ -38,14 +40,14 @@ may proceed without a support response; live safeguards and paid-test gates rema
 | Android physical operation | Unrun | Install an approved build on an identified device; verify microphone/speaker, Bluetooth routes, interruptions, reconnect and WiFi/cellular transitions |
 | iPhone signing/installation | Signed development IPA verified; install unverified | Build 0.1.0 (2) `7007ded7` succeeded for the registered iPhone. Inspect the build/install link and test actual microphone, speaker and hotel tunnel on-device. Development JavaScript requires Metro. See INTERVIEW_IPHONE_BUILD_2026-10-06.md. |
 | Native durability | Unrun physically | Process-kill/reopen, disk failure and interrupted saves; verify committed text, account isolation and no automatic microphone restart |
-| File preparation | Android emulator cancellation and `.txt` extraction/review/discard passed; physical and other formats open | Test actual PDF/DOCX picker uploads and file-copy cleanup on emulator, then Android/iPhone devices; preserve review-before-confirm and account isolation |
+| File preparation | Android emulator cancellation and `.txt`/PDF/DOCX extraction, original-name review and discard passed; physical devices open | Check real user files, file-copy cleanup, review-before-confirm and account isolation on Android/iPhone devices; do not infer physical picker behavior from the emulator |
 | Accessibility/input | September12 local fixes/tests accepted; physical checks open | Screen reader, focus order, dynamic text, keyboard avoidance, touch targets and device navigation across all five tabs/four modes |
 | Latency/battery/thermal | Unmeasured | Identified device/OS/build/network and sample counts; first-audio P50/P95, failures/recovery, sustained usage and thermal behavior |
 | Hosted backend/auth | Render/Supabase and Resend live; final account/device checks open | Gmail/Hotmail provider delivery and user link testing confirmed. Reconcile earlier old-password/refresh and Hotmail-login results in onboarding record; verify phone reachability separately. |
 | Privacy/retention/deletion | Release review pending | Review actual collection/retention, account deletion across product and usage records, backups, provider disclosure and user-facing policy URLs |
 | Store/distribution | Not prepared for submission | Signed artifacts, store assets/metadata, support URLs, sign-in requirements and platform declarations reviewed against current requirements |
 | Release operations | Not authorized | Reviewed commit/integration, staging migration and restore rehearsal, secrets/configuration ownership, monitoring, rollback and rollout decision |
-| Dependency security | Local patch accepted; release review pending | `npm audit --omit=dev` now reports 15 findings (7 low, 5 moderate, 3 high, 0 critical). Triage actual exposure; review the Expo Router/query-string/decoder chain and any SDK 58 move with routing regressions before release. See dependency audit. |
+| Dependency security | Local patch and initial exposure triage recorded; release review pending | `npm audit --omit=dev` reports 15 affected package entries (7 low, 5 moderate, 3 high, 0 critical) from five underlying advisories. Evaluate the Expo Router/query-string/decoder native-link path and SDK 58 compatibility with routing regressions before release. See dependency audit. |
 
 September12 local accessibility/input review: [scope and evidence](INTERVIEW_LOCAL_ACCESSIBILITY_REVIEW_2026-09-12.md). Sign-in, microphone state and save recovery defects are fixed with deterministic coverage; this does not close physical accessibility acceptance. Accepted baseline is committed locally as ec0118c; push/integration and operational release remain separate.
 

@@ -1,6 +1,18 @@
 # Interview local dependency security checkpoint
 
-Date: 2026-11-06. Scope: the local `QuesIQ-dev` dependency tree used by the Interview API and native app. This is a dependency update and local regression record, not an exposure assessment or production deployment.
+## 2026-11-10 exposure review
+
+The current `npm audit --omit=dev --json` still reports 15 affected package entries (7 low, 5 moderate, 3 high, 0 critical). They trace to five underlying advisories, rather than 15 independent flaws. The ignored capture is `.codex-local/npm-audit-2026-11-10.json`. This review maps installed paths and plausible execution contexts; it is not a release security acceptance.
+
+| Advisory path | Current context and assessment |
+| --- | --- |
+| `expo-router@57.0.30` → `query-string@7.1.3` → `decode-uri-component@0.2.2` (3 high entries) | Expo Router's navigation code calls `queryString.parse` for route query data, so an untrusted app link may reach the vulnerable decoder. The [exponential](https://github.com/advisories/GHSA-vcc3-ghjq-m6fr) and [quadratic](https://github.com/advisories/GHSA-qr28-fpjm-wq7f) denial-of-service advisories remain relevant to native availability. No direct Interview server import of these packages was found in `src/`; that source check does not prove a production bundle is free of them. No malformed-link attack or device impact was tested. |
+| `@expo/fingerprint` → `glob` / `minimatch` (5 moderate entries through Expo/config plugins) | The installed vulnerable copies are under `node_modules/@expo/fingerprint/`, used for local/native fingerprint and build work. The [glob](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) and [minimatch](https://github.com/advisories/GHSA-g3hv-75wg-m249) advisories require particular cancellation or attacker-controlled pattern conditions. No Interview user-input path to these tools was found; build-tool exposure still needs review before release. |
+| `expo-router` → `@testing-library/react-native` → `jest` → `jest-config` → `deepmerge` (7 low entries) | `npm ls --omit=dev` confirms this test/config dependency is inherited through Expo Router despite the app also declaring Jest as a dev dependency. The [deepmerge advisory](https://github.com/advisories/GHSA-gcqx-w48m-w2h4) concerns prototype poisoning of returned objects. No learner-request execution path was found in the source review; it remains an installed dependency and has no patched release listed by the advisory. |
+
+`npm audit` proposes major Expo Router 58 or older Expo/config-plugin/Jest versions, not a compatible SDK 57 patch. `query-string@7.1.3` requires `decode-uri-component@^0.2.2`; overriding it to patched `0.5.1` would cross multiple `0.x` breaking changes, including the package's CommonJS-to-ESM change and `+` decoding behavior. Do not force that override without an isolated compatibility migration and full native routing checks. The next security work is to evaluate the supported SDK/Router upgrade path in isolation, including deep links, Android build, six Maestro flows, iOS export, and the Interview browser/service gate.
+
+Original patch checkpoint: 2026-11-06. Scope: the local `QuesIQ-dev` dependency tree used by the Interview API and native app. The patch record below is a dependency update and local regression record, not a production deployment; the November 10 section above adds initial exposure-path review.
 
 ## Patched locally
 

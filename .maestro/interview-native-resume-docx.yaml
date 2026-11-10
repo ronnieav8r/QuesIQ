@@ -1,0 +1,34 @@
+appId: com.quesiq.interview
+name: Interview native DOCX resume review without save
+---
+- launchApp
+- extendedWaitUntil:
+    visible: "Ready, Dev Admin"
+    timeout: 120000
+- tapOn: "Me"
+- scrollUntilVisible:
+    element: "Choose resume file"
+- tapOn: "Choose resume file"
+- runFlow:
+    when:
+      visible: "Recent"
+    commands:
+      - tapOn: "Show roots"
+      - tapOn: "Downloads"
+- assertVisible: "Downloads"
+- tapOn: "QuesIQ-Maestro-Resume.docx"
+- scrollUntilVisible:
+    element: "Review: QuesIQ-Maestro-Resume.docx"
+- scrollUntilVisible:
+    element: "Reviewed resume text"
+- assertVisible:
+    text: "DOCX Candidate[\\s\\S]*"
+- scrollUntilVisible:
+    element: "Confirm resume"
+- scrollUntilVisible:
+    element: "Discard review"
+- tapOn: "Discard review"
+- assertVisible: "Discard resume review?"
+- tapOn: "Discard"
+- assertNotVisible: "Review: QuesIQ-Maestro-Resume.docx"
+- assertVisible: "Choose resume file"

@@ -1,6 +1,6 @@
 param(
   [string]$DeviceId = 'emulator-5554',
-  [ValidateSet('all', 'navigation', 'forms', 'recovery', 'resume')]
+  [ValidateSet('all', 'navigation', 'forms', 'recovery', 'resume', 'resume_pdf', 'resume_docx')]
   [string]$Flow = 'all'
 )
 
@@ -77,26 +77,36 @@ $navigationFlow = Join-Path $repoRoot '.maestro\interview-native-navigation.yaml
 $formsFlow = Join-Path $repoRoot '.maestro\interview-native-forms.yaml'
 $recoveryFlow = Join-Path $repoRoot '.maestro\interview-native-process-recovery.yaml'
 $resumeFlow = Join-Path $repoRoot '.maestro\interview-native-resume.yaml'
-$resumeFixture = Join-Path $repoRoot '.maestro\fixtures\QuesIQ-Maestro-Resume.txt'
-$deviceResume = '/sdcard/Download/QuesIQ-Maestro-Resume.txt'
+$resumePdfFlow = Join-Path $repoRoot '.maestro\interview-native-resume-pdf.yaml'
+$resumeDocxFlow = Join-Path $repoRoot '.maestro\interview-native-resume-docx.yaml'
+$resumeCases = @(
+  [pscustomobject]@{ Mode = 'resume'; Local = (Join-Path $repoRoot '.maestro\fixtures\QuesIQ-Maestro-Resume.txt'); Device = '/sdcard/Download/QuesIQ-Maestro-Resume.txt' },
+  [pscustomobject]@{ Mode = 'resume_pdf'; Local = (Join-Path $repoRoot '.maestro\fixtures\QuesIQ-Maestro-Resume.pdf'); Device = '/sdcard/Download/QuesIQ-Maestro-Resume.pdf' },
+  [pscustomobject]@{ Mode = 'resume_docx'; Local = (Join-Path $repoRoot '.maestro\fixtures\QuesIQ-Maestro-Resume.docx'); Device = '/sdcard/Download/QuesIQ-Maestro-Resume.docx' }
+)
 $selectedFlows = @(switch ($Flow) {
   'navigation' { @($navigationFlow) }
   'forms' { @($formsFlow) }
   'recovery' { @($recoveryFlow) }
   'resume' { @($resumeFlow) }
-  default { @($navigationFlow, $formsFlow, $recoveryFlow, $resumeFlow) }
+  'resume_pdf' { @($resumePdfFlow) }
+  'resume_docx' { @($resumeDocxFlow) }
+  default { @($navigationFlow, $formsFlow, $recoveryFlow, $resumeFlow, $resumePdfFlow, $resumeDocxFlow) }
 })
-if ($Flow -in @('all', 'resume')) {
-  & $adb -s $DeviceId push $resumeFixture $deviceResume | Out-Null
-  if ($LASTEXITCODE -ne 0) { throw 'The disposable resume fixture could not be copied to the emulator.' }
-}
+$pushedFixtures = [Collections.Generic.List[string]]::new()
 Push-Location $repoRoot
 try {
+  foreach ($case in $resumeCases) {
+    if ($Flow -notin @('all', $case.Mode)) { continue }
+    & $adb -s $DeviceId push $case.Local $case.Device | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "The disposable $($case.Mode) fixture could not be copied to the emulator." }
+    $pushedFixtures.Add($case.Device)
+  }
   & $maestro test --udid $DeviceId --no-ansi --test-output-dir $outputDir @selectedFlows
   $testExitCode = $LASTEXITCODE
 } finally {
   Pop-Location
-  if ($Flow -in @('all', 'resume')) { & $adb -s $DeviceId shell rm -f $deviceResume | Out-Null }
+  foreach ($deviceFile in $pushedFixtures) { & $adb -s $DeviceId shell rm -f $deviceFile | Out-Null }
 }
 if ($testExitCode -ne 0) { throw "Maestro native flows failed. Debug artifacts: $outputDir" }
 Write-Host "Maestro native flows passed. Debug artifacts: $outputDir"
