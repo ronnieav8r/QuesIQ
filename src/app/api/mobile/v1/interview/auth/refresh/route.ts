@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { rotateMobileRefreshToken } from "@/server/mobile-auth/mobile-auth";
+import { MobileRefreshRejectedError, rotateMobileRefreshToken } from "@/server/mobile-auth/mobile-auth";
 import { mobileApiError } from "@/server/mobile-auth/responses";
 
 export const runtime = "nodejs";
@@ -14,7 +14,10 @@ export async function POST(request: Request) {
 
   try {
     return NextResponse.json(await rotateMobileRefreshToken(body.refreshToken));
-  } catch {
-    return mobileApiError("invalid_refresh_token", "Session expired. Sign in again.", 401);
+  } catch (error) {
+    if (error instanceof MobileRefreshRejectedError) {
+      return mobileApiError("invalid_refresh_token", "Session expired. Sign in again.", 401);
+    }
+    return mobileApiError("refresh_unavailable", "Session could not be refreshed. Try again when connected.", 503, true);
   }
 }

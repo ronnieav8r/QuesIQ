@@ -18,6 +18,13 @@ export type MobileUser = {
   name?: string;
 };
 
+export class MobileRefreshRejectedError extends Error {
+  constructor() {
+    super("Refresh token is invalid or expired.");
+    this.name = "MobileRefreshRejectedError";
+  }
+}
+
 function cleanUser(user: { email?: string | null; id?: string; name?: string | null }): MobileUser {
   if (!user.id) {
     throw new Error("Authenticated user is missing an id.");
@@ -102,7 +109,7 @@ export async function rotateMobileRefreshToken(refreshToken: string) {
       .returning({ familyId: mobileRefreshTokens.familyId, userId: mobileRefreshTokens.userId });
 
     if (!claimed) {
-      throw new Error("Refresh token is invalid or expired.");
+      throw new MobileRefreshRejectedError();
     }
 
     const [row] = await tx
@@ -112,7 +119,7 @@ export async function rotateMobileRefreshToken(refreshToken: string) {
       .limit(1);
 
     if (!row) {
-      throw new Error("Refresh token user is unavailable.");
+      throw new MobileRefreshRejectedError();
     }
 
     const user = cleanUser(row);

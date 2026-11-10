@@ -12,7 +12,7 @@ import {
   useState,
 } from "react";
 
-import { apiBaseUrl, parseApiResponse } from "@/lib/api";
+import { apiBaseUrl, MobileApiError, parseApiResponse } from "@/lib/api";
 
 const secureStoreKey = "quesiq.interview.mobile.tokens.v1";
 
@@ -50,6 +50,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     if (refreshRef.current) return refreshRef.current;
     const current = tokensRef.current;
     if (!current?.refreshToken) throw new Error("No refresh token is available.");
+    const requestedRefreshToken = current.refreshToken;
 
     refreshRef.current = fetch(`${apiBaseUrl}/api/mobile/v1/interview/auth/refresh`, {
       body: JSON.stringify({ refreshToken: current.refreshToken }),
@@ -59,8 +60,18 @@ export function AuthProvider({ children }: PropsWithChildren) {
       .then(parseApiResponse<unknown>)
       .then((value) => mobileTokenPairSchema.parse(value))
       .then(async (next) => {
+        if (tokensRef.current?.refreshToken !== requestedRefreshToken) {
+          throw new Error("The signed-in account changed during refresh.");
+        }
         await setTokens(next);
         return next;
+      })
+      .catch(async (error: unknown) => {
+        if (error instanceof MobileApiError && error.status === 401 && error.code === "invalid_refresh_token" &&
+          tokensRef.current?.refreshToken === requestedRefreshToken) {
+          await setTokens(undefined);
+        }
+        throw error;
       })
       .finally(() => { refreshRef.current = null; });
 
@@ -77,7 +88,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         tokensRef.current = parsed.data;
         setTokensState(parsed.data);
         if (new Date(parsed.data.accessExpiresAt).getTime() <= Date.now() + 30_000) {
-          await refresh().catch(() => setTokens(undefined));
+          await refresh().catch(() => undefined);
         }
       } finally {
         setReady(true);

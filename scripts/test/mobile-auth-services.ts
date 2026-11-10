@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import { eq } from "drizzle-orm";
 
 import { PUT as saveMobileArtifact } from "@/app/api/mobile/v1/interview/sessions/[sessionId]/artifact/route";
+import { POST as refreshMobileSession } from "@/app/api/mobile/v1/interview/auth/refresh/route";
 import { GET as getMobileSessionDetail } from "@/app/api/mobile/v1/interview/sessions/[sessionId]/detail/route";
 import type { SessionSetupSnapshot } from "@/product/interview-types";
 import { getDb } from "@/server/db/client";
@@ -37,6 +38,10 @@ async function main() {
     const requestUser = await resolveRequestUser(new Request("http://local.test/mobile", { headers: { Authorization: `Bearer ${original.accessToken}` } })); assert(requestUser?.id === ownerId, "Bearer request did not resolve its user.");
     const rotated = await rotateMobileRefreshToken(original.refreshToken); assert(rotated.refreshToken !== original.refreshToken, "Refresh rotation reused the old token.");
     await rotateMobileRefreshToken(original.refreshToken).then(() => { throw new Error("Revoked refresh token was accepted twice."); }, () => undefined);
+    const replayResponse = await refreshMobileSession(new Request("http://local.test/api/mobile/v1/interview/auth/refresh", { method: "POST", body: JSON.stringify({ refreshToken: original.refreshToken }) }));
+    assert(replayResponse.status === 401, `Replayed refresh token returned ${replayResponse.status} instead of 401.`);
+    const replayBody = await replayResponse.json() as { error?: { code?: string } };
+    assert(replayBody.error?.code === "invalid_refresh_token", "Replayed refresh token did not use the expected auth error code.");
     await revokeMobileRefreshToken(rotated.refreshToken); await rotateMobileRefreshToken(rotated.refreshToken).then(() => { throw new Error("Logged-out refresh token was accepted."); }, () => undefined);
 
     const snapshot: SessionSetupSnapshot = { interviewContext: { jobDescription: "", preferredName: "Owner", targetCompany: "QuesIQ", targetRole: "Pilot" }, modeKey: "first_impression", questionTypeKey: "behavioral", styleKey: "friendly", turnBasedQuestionCount: 1 };
