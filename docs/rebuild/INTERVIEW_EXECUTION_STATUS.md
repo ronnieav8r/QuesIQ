@@ -1,5 +1,31 @@
 # Interview implementation execution status
 
+- 2026-11-26 local controlled-turn prototype: new server-pinned
+  `recordedTurnVersion: 1` routes development Coaching, First Impression and
+  Rapid Fire to a bounded Expo M4A recording screen with explicit Done,
+  editable transcript, Send, typed fallback, deliberate choices, text-first
+  feedback and existing artifact save. Production keeps the old adapter;
+  Mock Interview and legacy sessions retain their pinned routes. New Story Lab
+  story/introduction editors support three prompted recorded or typed answers
+  added to original notes only after review. Two authenticated multipart
+  transcription routes use a 4 MB M4A bound and durable per-account request-ID
+  replay/conflict state; 0098 migration is staged but unapplied. The selected
+  `gpt-transcribe` file model has no accepted tariff/activation, so the route
+  fails before provider dispatch and typed input remains usable. Web Story Lab
+  adaptive prompts, alternate spins and detailed practice coaching remain a
+  native parity gap. Provider-free evidence: recorded route/service 5/5,
+  native 29 suites/190 tests, then 3/3 focused recorded-screen tests after a
+  lifecycle cleanup and permission-fallback test; mobile API/auth and Story Lab
+  service gates; Interview execution/beta/voice-safety services; 46/46 browser
+  journeys; root/mobile typechecks; root/mobile lint (0 errors); readiness
+  41 pass/2 manual warnings; and the final current-source iOS Hermes export
+  (5.8 MB) passed. `drizzle-kit check` passed with local env; no migration was
+  applied. The first full native rerun failed one new spoken-capture test
+  because its recorder mock changed identity on every render; the corrected
+  focused test and the second full 190-test run passed. No paid call, hosted deploy, database
+  migration, signed build or physical iPhone test. The pre-existing onboarding
+  edit was preserved.
+
 - 2026-11-26 iOS product decision: all four practice modes are in the intended
   iOS release. Replace persistent live transcription for First Impression,
   Rapid Fire, and Coaching with bounded, explicitly submitted turns; use the

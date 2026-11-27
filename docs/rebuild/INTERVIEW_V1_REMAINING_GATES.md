@@ -2,9 +2,21 @@
 
 2026-11-26 iOS scope decision: the release target includes all four practice
 modes. First Impression, Rapid Fire, Coaching, and spoken Story Lab creation
-will use bounded, explicit turns; Mock Interview retains Realtime. This is an
-unimplemented direction, not release evidence. See the
+will use bounded, explicit turns; Mock Interview retains Realtime. A local
+prototype is implemented, but it is not release evidence. See the
 [iOS turn-based plan](INTERVIEW_IOS_TURN_BASED_DIRECTION_2026-11-26.md).
+
+- 2026-11-26 local prototype: the controlled native session screen now records
+  bounded turns or accepts text, reviews editable transcription before Send,
+  and uses existing server-controlled question/choice progression and artifact
+  saving. Story Lab has three prompted capture turns for new material. New
+  authenticated multipart routes keep request-ID replay records; migration
+  0098 is staged but unapplied. The current file model is blocked by audio
+  pricing/activation, and production session routing stays on the old adapter.
+  Open: supported model/tariff and bounds; migration and authenticated route
+  integration; adaptive web Story Lab follow-ups and alternate views; current
+  signed iPhone build; actual capture/playback/interruptions/network/cost;
+  broader mode activation. Local mock tests and an iOS export do not close these.
 
 - 2026-11-10 auth recovery update: local source now retains a saved native session across network/503 refresh failures, rejects invalid refresh tokens with 401, and redirects after definitive token loss. Native unit, API service, simulated loopback database outage, and full Interview browser gates passed. The current auth change has not been exported to iOS Hermes, run on an Android emulator, built into a signed IPA, or tested across a real phone/network transition. Those runtime/device checks remain open.
 

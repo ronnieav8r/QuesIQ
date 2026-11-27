@@ -7,6 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { NativeVoiceSession } from "@/components/interview/native-voice-session";
 import { ChainedCoachingSession } from "@/components/interview/chained-coaching-session";
+import { RecordedTurnSession } from "@/components/interview/recorded-turn-session";
 import { Screen } from "@/components/ui/screen";
 import { Button } from "@/components/ui/button";
 import { bootstrapQueryKey } from "@/lib/bootstrap";
@@ -135,6 +136,15 @@ export default function LiveSessionScreen() {
   );
 
   if (experience === "chained_coaching") {
+    if (activeSession.snapshot.recordedTurnVersion === 1) {
+      return <RecordedTurnSession
+        recoveryWarning={checkpointFailed}
+        onArtifactCheckpoint={checkpoint}
+        onArtifactFinalized={(artifact) => void persist(artifact)}
+        sessionId={activeSession.id}
+        snapshot={activeSession.snapshot}
+      />;
+    }
     return (
       <ChainedCoachingSession
         recoveryWarning={checkpointFailed}

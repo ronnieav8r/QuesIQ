@@ -31,7 +31,9 @@ export async function resolveInterviewExecutionSnapshot(snapshot: SessionSetupSn
     : ["realtime_interviewer", ...(snapshot.storyContext && !mockInterview ? ["story_practice_realtime" as const] : [])];
   // Strip old pins when explicitly resolving; component lookup must read current catalog here.
   const count = Math.max(1, Math.min(10, configured.maxTurns, snapshot.turnBasedQuestionCount ?? snapshot.rapidFireQuestionCount ?? 5));
+  const recordedTurn = !legacy && surface === "native" && process.env.NODE_ENV !== "production" && configured.engine === "turn_based" && (snapshot.modeKey === "coaching" || controlled);
   const unpinned = { ...snapshot, executionConfig: undefined, executionPromptSnapshot: undefined, controlledModeVersion: controlled ? 1 as const : undefined,
+    recordedTurnVersion: recordedTurn ? 1 as const : undefined,
     ...(rapidFire ? { turnBasedQuestionCount: count, rapidFireQuestionCount: count } : {}),
     ...(mockInterview ? { turnBasedQuestionCount: undefined, rapidFireQuestionCount: undefined, introductionContext: undefined, storyContext: undefined, storyPracticeSpin: undefined } : {}),
     ...(firstImpression ? { questionTypeKey: undefined, turnBasedQuestionCount: 1, introductionContext: snapshot.preparationSelections?.introductionId ? snapshot.introductionContext : undefined, storyContext: undefined } : {}) };

@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render } from "@testing-library/react-native";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react-native";
 import { Alert } from "react-native";
 import { beforeEach, expect, jest, test } from "@jest/globals";
 import { materialFieldsSchema, materialSaveSchema } from "@quesiq/interview-contracts";
@@ -8,12 +8,20 @@ const storyId = "11111111-1111-4111-8111-111111111111";
 const introId = "33333333-3333-4333-8333-333333333333";
 const generatedId = "22222222-2222-4222-8222-222222222222";
 const mockFetch = jest.fn<any>(); const mockInvalidate = jest.fn(); const mockSetQuery = jest.fn(); const mockRefetch = jest.fn();
+const mockRecorder = { prepareToRecordAsync: jest.fn(async () => undefined), record: jest.fn(), stop: jest.fn(async () => undefined), uri: "file:///answer.m4a" };
 const mockUser: { id: string; name: string; email: string } = { id: "u", name: "Pat", email: "pat@example.com" };
 const mockBootstrap: any = { data: { profile: { jobTargetId: "44444444-4444-4444-8444-444444444444" }, user: mockUser }, isLoading: false };
 const baseFields = materialFieldsSchema.parse({ title: "Conflict", rawNotes: "Original notes", categories: ["conflict"], practicePrompt: "Tell me about conflict." });
 const mockLab: any = { stories: [{ ...baseFields, id: storyId, kind: "story", revision: 1, reviewedAt: null, aiAssisted: false, updatedAt: "2026-09-09T00:00:00.000Z" }], introductions: [] };
 
 jest.mock("expo-crypto", () => ({ randomUUID: () => generatedId }));
+jest.mock("expo-audio", () => ({
+  AudioModule: { requestRecordingPermissionsAsync: jest.fn(async () => ({ granted: true })) },
+  RecordingPresets: { HIGH_QUALITY: {} },
+  setAudioModeAsync: jest.fn(async () => undefined),
+  useAudioRecorder: () => mockRecorder,
+}));
+jest.mock("expo-file-system", () => ({ File: class { exists = true; size = 100; delete = jest.fn(); constructor(_uri: string) {} } }));
 jest.mock("expo-router", () => ({ router: { push: jest.fn() }, useNavigation: () => ({ addListener: () => jest.fn(), dispatch: jest.fn() }) }));
 jest.mock("lucide-react-native", () => new Proxy({}, { get: () => () => null }));
 jest.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: mockLab, isLoading: false, isError: false, refetch: mockRefetch }), useQueryClient: () => ({ invalidateQueries: mockInvalidate, setQueryData: mockSetQuery }) }));
@@ -75,4 +83,28 @@ test("changing authenticated accounts remounts and clears the editor", async () 
 test("canceling discard preserves the unsaved editor", async () => {
   const alert = Alert.alert as jest.Mock; alert.mockImplementationOnce((...args: any[]) => (args[2] as any[])?.find((button: any) => button.text === "Keep editing")?.onPress?.()); const screen = await render(<StoryLab />);
   await act(async () => { fireEvent.press(screen.getByRole("button", { name: "Add story" })); }); await act(async () => { fireEvent.changeText(screen.getByLabelText("Title"), "Keep me"); }); await act(async () => { fireEvent.press(screen.getByRole("button", { name: "Stories" })); }); expect(screen.getByLabelText("Title").props.value).toBe("Keep me");
+});
+
+test("controlled typed Story Lab prompts add reviewed answers to original notes", async () => {
+  const screen = await render(<StoryLab />);
+  await act(async () => { fireEvent.press(screen.getByRole("button", { name: "Add story" })); });
+  expect(screen.getByText("What happened, and what was your responsibility?")).toBeTruthy();
+  await act(async () => { fireEvent.changeText(screen.getByLabelText("Captured answer"), "A fictional project faced a deadline."); });
+  await act(async () => { fireEvent.press(screen.getByRole("button", { name: "Add answer to notes" })); });
+  expect(screen.getByLabelText("Original notes").props.value).toContain("A fictional project faced a deadline.");
+  expect(screen.getByText("What did you personally do?")).toBeTruthy();
+  expect(mockFetch).not.toHaveBeenCalled();
+});
+
+test("spoken Story Lab answer waits for transcript review before adding notes", async () => {
+  mockFetch.mockImplementation(async (path: string) => String(path).endsWith("/transcription") ? response({ transcript: "A spoken fictional result" }) : response({}));
+  const screen = await render(<StoryLab />);
+  await act(async () => { fireEvent.press(screen.getByRole("button", { name: "Add story" })); });
+  await act(async () => { fireEvent.press(screen.getByRole("button", { name: "Record this answer" })); });
+  await act(async () => { fireEvent.press(screen.getByRole("button", { name: "Done recording" })); });
+  await waitFor(() => expect(screen.getByLabelText("Captured answer").props.value).toBe("A spoken fictional result"));
+  expect(screen.getByLabelText("Original notes").props.value).toBe("");
+  await act(async () => { fireEvent.press(screen.getByRole("button", { name: "Add answer to notes" })); });
+  expect(screen.getByLabelText("Original notes").props.value).toContain("A spoken fictional result");
+  expect(mockFetch.mock.calls.filter(([path]) => String(path).endsWith("/transcription"))).toHaveLength(1);
 });

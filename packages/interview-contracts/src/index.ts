@@ -54,6 +54,7 @@ export const sessionSetupSnapshotSchema = z.object({
   preparationSelections: preparationSelectionsSchema.optional(),
   reviewedMaterialVersions: z.array(z.object({ id: z.string(), kind: z.enum(["story", "introduction"]), revision: z.number().int(), title: z.string() })).optional(),
   controlledModeVersion: z.literal(1).optional(),
+  recordedTurnVersion: z.literal(1).optional(),
   interviewContext: interviewContextSchema,
   modeKey: practiceModeKeySchema,
   questionTypeKey: questionTypeKeySchema.optional(),

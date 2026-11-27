@@ -298,6 +298,7 @@ export type SessionSetupSnapshot = {
   reviewedMaterialVersions?: Array<{ id: string; kind: "story" | "introduction"; revision: number; title: string }>;
   /** Server-owned Phase5 policy pin; never accepted from public request bodies. */
   controlledModeVersion?: 1;
+  recordedTurnVersion?: 1;
   /** Local inspector candidate only; discarded by public session parsing. */
   coachingPromptCandidate?: {
     version: 2;

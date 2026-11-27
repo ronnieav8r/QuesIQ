@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { Alert, StyleSheet, Text, TextInput, View } from "react-native";
 import { Button } from "@/components/ui/button";
+import { StoryLabCapture } from "@/components/interview/story-lab-capture";
 import { Card } from "@/components/ui/card";
 import { Screen } from "@/components/ui/screen";
 import { ErrorState, LoadingState } from "@/components/ui/states";
@@ -98,6 +99,18 @@ function LabScreen({ account }: { account: string }) {
   const change = <K extends keyof MaterialFields>(key: K, value: MaterialFields[K]) => {
     if (!busy) setEditor(current => current ? { ...current, fields: { ...current.fields, [key]: value } } : current);
   };
+  const appendCapturedAnswer = (prompt: string, answer: string) => {
+    if (!editor) return false;
+    const addition = `${prompt}\n${answer}`;
+    if ([editor.fields.rawNotes.trim(), addition].filter(Boolean).join("\n\n").length > 12000) { setError("Original notes are full. Shorten them before adding this answer."); return false; }
+    setEditor(current => {
+      if (!current) return current;
+      const rawNotes = [current.fields.rawNotes.trim(), addition].filter(Boolean).join("\n\n");
+      if (rawNotes.length > 12000) return current;
+      return { ...current, fields: { ...current.fields, rawNotes }, reviewed: false };
+    });
+    return true;
+  };
   if (lab.isLoading) return <LoadingState />;
   if (lab.isError || !lab.data) return <ErrorState message="Story Lab could not be loaded." onRetry={() => lab.refetch()} />;
   const visible = (kind === "story" ? lab.data.stories : lab.data.introductions).filter(item => (item.title + " " + item.rawNotes).toLowerCase().includes(query.toLowerCase()) && (kind !== "story" || category === "all" || item.categories.includes(category as typeof storyCategories[number])));
@@ -106,6 +119,7 @@ function LabScreen({ account }: { account: string }) {
     {editor ? <Card title={editor.revision ? "Edit material" : "New " + editor.kind}>
       <Field label="Title" value={editor.fields.title} maxLength={200} onChangeText={value => change("title", value)} editable={!busy} />
       <Field label="Original notes" value={editor.fields.rawNotes} onChangeText={value => change("rawNotes", value)} editable={!busy} multiline />
+      {!editor.revision ? <StoryLabCapture key={`${editor.id}:${editor.kind}`} kind={editor.kind} onAppend={appendCapturedAnswer} /> : null}
       {(editor.kind === "story" ? [["situation", "Situation"], ["task", "Task"], ["result", "Result"], ["summary", "Summary"], ["practicePrompt", "Reviewed practice question"]] : [["script", "Introduction text"], ["background", "Background"], ["strength", "Strength"], ["proofPoint", "Example"], ["roleInterest", "Role interest"], ["transition", "Closing transition"]]).map(([key, name]) => <Field key={key} label={name} value={String(editor.fields[key as keyof MaterialFields])} onChangeText={value => change(key as keyof MaterialFields, value)} editable={!busy} multiline />)}
       {editor.kind === "story" ? <>
         <Field label="Actions (one per line)" value={editor.fields.actions.join("\n")} onChangeText={value => change("actions", value.split("\n"))} editable={!busy} multiline />

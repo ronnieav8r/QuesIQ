@@ -3,14 +3,30 @@
 2026-11-26 product direction: the owner wants all four Interview modes in the
 iOS release. First Impression, Rapid Fire, Coaching, and spoken Story Lab creation
 will move to bounded, button-controlled turns; Mock Interview stays Realtime.
-This is a plan, not an implemented switch. See the
-[iOS turn-based direction](docs/rebuild/INTERVIEW_IOS_TURN_BASED_DIRECTION_2026-11-26.md).
-The November 10 test/build evidence below remains the last verified code state.
+The new controlled-turn screen and Story Lab capture flow are implemented as a
+local prototype. Production still routes sessions through the older adapter;
+recorded file transcription remains blocked by the audio pricing/activation
+gate, and migration 0098 is unapplied. See the
+[iOS turn-based direction](docs/rebuild/INTERVIEW_IOS_TURN_BASED_DIRECTION_2026-11-26.md)
+and the [execution ledger](docs/rebuild/INTERVIEW_EXECUTION_STATUS.md).
+The November 10 signed-build and device evidence below remains historical.
 
 Last verified: 2026-11-10. Scope: native auth recovery, local service/mobile/browser gates, plus the earlier iOS export, Android picker/Maestro and dependency-path review. The iOS export and Android emulator run predate the auth change; physical iPhone retest remains open.
 Earlier 2026-11-10 stop review: the checkout was `codex/interview-mobile` at `ff29b2b` before checkpoint commit `911d2d0`; no app code or tests changed in that review. The user's pre-existing `docs/rebuild/INTERVIEW_ONBOARDING_2026-09-16.md` edit was left untouched. Local work resumed later on November 10.
 
 ## Current phase
+
+- 2026-11-26 controlled-turn prototype: new native First Impression, Rapid Fire,
+  and Coaching sessions use Record/Done/editable transcript/Send in local
+  development. Typed turns use the same explicit submission. Story Lab now has
+  bounded prompted voice or typed capture into original notes. Authenticated
+  multipart routes, replay-safe request records and migration 0098 are staged
+  locally. Mock Interview and older session routing remain Realtime/legacy as
+  pinned. Provider activation, local DB migration, hosted deploy, current signed
+  iPhone build and actual audio quality are open. Provider-free checks passed:
+  native 29 suites/190 tests, focused permission fallback, Interview services,
+  46 browser journeys, root/mobile typechecks and lint, readiness and final iOS
+  Hermes export. See the execution ledger for exact scope and dates.
 
 - 2026-11-10 auth recovery checkpoint: fixed a travel/offline startup defect that erased saved mobile tokens after any refresh failure. A rejected token now clears sign-in; network and retryable backend failures retain it for later retry. The refresh API now distinguishes invalid tokens (401) from service/database failures (retryable 503), and the tab layout redirects after definitive token loss. Focused auth/route tests, local mobile auth/history services, simulated unreachable database 503, native 28 suites/185 tests, mobile/root typechecks, mobile lint (0 errors; pre-existing warnings), and full Interview static/services/46-browser gate passed. The original signed IPA and hosted API do not include these local changes. The updated native JavaScript has not yet been exported or run on the emulator; see [execution ledger](docs/rebuild/INTERVIEW_EXECUTION_STATUS.md).
 
@@ -60,7 +76,7 @@ QuesIQ-dev is on `codex/interview-mobile`; the 2026-10-06 signed iPhone build us
 
 ## Next steps
 
-1. Begin the [iOS turn-based plan](docs/rebuild/INTERVIEW_IOS_TURN_BASED_DIRECTION_2026-11-26.md) with a web/native control inventory and frozen recording/transcript/turn contracts. Then implement bounded native recording and authenticated file transcription for First Impression, Rapid Fire, Coaching, and spoken Story Lab creation. Preserve Mock Interview's Realtime path and existing pinned sessions. No provider change or paid call follows from the planning decision alone.
+1. Finish local prototype verification and review the Story Lab web parity inventory. Rehearse migration 0098 and authenticated multipart route against a disposable local database. Freeze a supported file-transcription model, tariff, usage bounds and failure accounting before enabling recorded uploads. Keep hosted owner Coaching on the existing adapter until a reviewed rollout.
 2. Verify the new interaction with provider-free service/native/browser gates, iOS Hermes export and a current signed iPhone candidate. Measure and test actual iPhone audio, first permission, interruptions, recovery, playback, Story Lab and all four modes before declaring parity or release readiness. The older October signed development build does not contain the current source. Android runtime testing is outside the immediate iOS critical path, though shared-code regression still applies.
 3. Evaluate the supported Expo SDK/Router upgrade path in isolation. The remaining high decoder advisory can be reached through Expo Router query parsing; npm proposes major Router 58, and a direct decoder override crosses breaking module/behavior changes. Do not use `npm audit fix --force` on this worktree. Continue provider-free accessibility checks and reconcile final Gmail/Hotmail account state separately without requesting passwords or resending emails automatically.
 4. Before broader activation, close paid quality/cost, provider termination, privacy/deletion, hosted rollout, reviewer access, store and release gates. The recorded hosted pilot admits only the configured owner and Coaching mode. See the remaining-gates register.

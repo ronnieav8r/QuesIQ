@@ -7,11 +7,39 @@ Mock Interview remains the one live, conversational Realtime mode. Story Lab's
 spoken creation flow should use controlled turns too; its web features are not
 intentionally web-only.
 
-This is an approved product direction and implementation plan, not an accepted
-implementation, provider change, deployment, paid test, or iPhone result. It
-updates the interaction direction in the earlier Phase 4/5 contracts without
+This approved direction has a local implementation prototype as of November 26.
+It updates the interaction direction in the earlier Phase 4/5 contracts without
 rewriting their historical acceptance evidence. The execution ledger and
-remaining-gates register still govern verification and release claims.
+remaining-gates register govern verification and release claims.
+
+## Local implementation checkpoint
+
+- New native Coaching, First Impression, and Rapid Fire sessions pin version 1
+  of the recorded-turn adapter in development. Production sessions keep the
+  existing adapter until file transcription, pricing, and signed-device gates
+  pass. Older sessions retain their saved engine. Mock Interview stays Realtime.
+- The new screen records a bounded M4A clip after a user tap, stops on Done or
+  timeout, uploads it, and offers editable transcript review before Send. A
+  typed answer follows the same explicit turn path. Coaching choices and
+  server-owned progression remain deliberate. The saved artifact still passes
+  through the existing session persistence and review flow.
+- Story Lab now has three explicit capture prompts for a new story or
+  introduction. The user can record or type each answer, edit the transcript,
+  and add it to original notes; the existing reviewed save and optional AI
+  draft remain. The native prompts are fixed; the web builder's generated
+  follow-up questions, alternate spins, and detail-level coaching are not yet
+  native parity.
+- Authenticated, bounded multipart transcription routes and a durable
+  request-ID replay table are implemented for both practice and Story Lab.
+  The migration has not been applied. The current file model is blocked by the
+  audio pricing and activation gate, and the route returns a clear unavailable
+  error before dispatch. No original audio is stored by the backend. The
+  transcript replay records need an explicit retention/cleanup policy before
+  live activation.
+- The recorded workflow is a prototype until the migration, supported model
+  tariff and usage bounds, provider-free database/route integration, signed
+  iPhone build, and physical audio tests pass. No new paid or hosted action is
+  implied by this local code.
 
 ## Why change
 

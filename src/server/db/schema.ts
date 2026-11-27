@@ -3220,3 +3220,16 @@ export const interviewTranscriptionConnections = pgTable("interview_transcriptio
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 }, table => [uniqueIndex("interview_transcription_one_open").on(table.sessionId).where(sql`${table.state} <> 'stopped'`)]);
+
+export const interviewRecordedTranscriptions = pgTable("interview_recorded_transcriptions", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  sessionId: uuid("session_id").references(() => sessions.id, { onDelete: "cascade" }),
+  scope: text("scope").notNull(),
+  requestId: uuid("request_id").notNull(),
+  audioHash: text("audio_hash").notNull(),
+  status: text("status").$type<"processing" | "completed" | "uncertain">().notNull(),
+  transcript: text("transcript"),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+}, table => ({ requestIdx: uniqueIndex("interview_recorded_transcriptions_request_idx").on(table.userId, table.scope, table.requestId) }));

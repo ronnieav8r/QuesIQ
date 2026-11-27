@@ -33,6 +33,7 @@ async function main() {
     const snapshot = { modeKey: "coaching" as const, styleKey: "friendly" as const, questionTypeKey: "behavioral" as const,
       interviewContext: { preferredName: "Fixture", targetRole: "Engineer", targetCompany: "Example", jobDescription: "Work with a team." } };
     const resolved = await resolveInterviewExecutionSnapshot(snapshot, "native");
+    assert.equal(resolved.recordedTurnVersion, 1, "Local native Coaching uses the recorded-turn prototype.");
     const parsed = parseSessionSetupSnapshot({ ...resolved, executionConfig: { effective: { textModel: "injected" } } });
     assert.equal(parsed?.executionConfig, undefined, "Clients cannot choose execution settings.");
     assert.equal(parsed?.executionPromptSnapshot, undefined, "Clients cannot inject pinned prompts.");
@@ -170,6 +171,7 @@ async function main() {
     const transcriptResponse = await transcribe(new Request("http://localhost/api/mobile/v1/interview/chained-coaching/transcription", { method: "POST", headers, body: JSON.stringify({ sessionId: body.session.id, sdp: "mock" }) }));
     assert.equal(transcriptResponse.status, 200);
     const mockSnapshot = await resolveInterviewExecutionSnapshot({ ...snapshot, modeKey: "mock_interview" }, "native");
+    assert.equal(mockSnapshot.recordedTurnVersion, undefined, "Mock Interview retains Realtime.");
     const expectedRealtime = mockSnapshot.executionConfig;
     const mockSession = await createSession(mockSnapshot, userId);
     const realtimeResponse = await realtime(new Request("http://localhost/api/mobile/v1/interview/realtime", { method: "POST", headers,

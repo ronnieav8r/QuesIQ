@@ -17,6 +17,7 @@ jest.mock("react-native/Libraries/Components/Keyboard/KeyboardAvoidingView", () 
 jest.mock("@/providers/session-provider", () => ({ useActiveSession: () => ({ activeSession: mockActive.value, clearActiveSession: mockClear }) }));
 jest.mock("@/providers/auth-provider", () => ({ useAuth: () => ({ request: jest.fn(), user: mockUser }) }));
 jest.mock("@/components/interview/chained-coaching-session", () => { const { Text: MockText } = require("react-native"); return { ChainedCoachingSession: ({ onArtifactFinalized }: { onArtifactFinalized: typeof mockFinalize }) => { mockFinalize = onArtifactFinalized; return <MockText>Chained Coaching</MockText>; } }; });
+jest.mock("@/components/interview/recorded-turn-session", () => { const { Text: MockText } = require("react-native"); return { RecordedTurnSession: () => <MockText>Recorded Turns</MockText> }; });
 jest.mock("@/components/interview/native-voice-session", () => { const { Text: MockText } = require("react-native"); return { NativeVoiceSession: () => <MockText>Native Realtime</MockText> }; });
 jest.mock("@/components/ui/button", () => { const { Pressable: MockPressable, Text: MockText } = require("react-native"); return { Button: ({ label, onPress }: any) => <MockPressable accessibilityRole="button" onPress={onPress}><MockText>{label}</MockText></MockPressable> }; });
 jest.mock("@/lib/pending-artifact", () => ({ deletePendingArtifact: jest.fn(), savePendingArtifact: jest.fn() }));
@@ -38,6 +39,15 @@ test("routes legacy Coaching to chain and configured Realtime to native voice", 
   const screen = await render(<LiveSessionScreen />);
   expect(screen.getByText("Chained Coaching")).toBeTruthy();
   mockActive.value = session("rapid_fire", config("rapid_fire", "realtime"));
+  await screen.rerender(<LiveSessionScreen />);
+  expect(screen.getByText("Native Realtime")).toBeTruthy();
+});
+
+test("routes only pinned controlled sessions to recorded turns and keeps Mock on Realtime", async () => {
+  mockActive.value = { ...session("coaching", config()), snapshot: { ...session("coaching", config()).snapshot, recordedTurnVersion: 1 } };
+  const screen = await render(<LiveSessionScreen />);
+  expect(screen.getByText("Recorded Turns")).toBeTruthy();
+  mockActive.value = { ...session("mock_interview", config("mock_interview", "realtime")), snapshot: { ...session("mock_interview", config("mock_interview", "realtime")).snapshot, recordedTurnVersion: 1 } };
   await screen.rerender(<LiveSessionScreen />);
   expect(screen.getByText("Native Realtime")).toBeTruthy();
 });
