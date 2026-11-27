@@ -29,6 +29,9 @@ Start here for broad resume work and manager handoffs:
   restart recovery, pending-save behavior and physical durability limits.
 - `docs/rebuild/INTERVIEW_PHASE5_CONTRACT.md`: sequential four-mode contracts,
   First Impression retry decisions, compatibility and acceptance boundaries.
+- `docs/rebuild/INTERVIEW_IOS_TURN_BASED_DIRECTION_2026-11-26.md`: current iOS
+  interaction direction; controlled turns for three practice modes and Story Lab,
+  with Realtime retained for Mock Interview. Planning only until verified.
 
 - `docs/rebuild/INTERVIEW_PHASE6_CONTRACT.md`: accepted preparation/progress scope.
 - `docs/rebuild/INTERVIEW_PHASE7_CONTRACT.md`: accounting, beta limits and economics CLI.

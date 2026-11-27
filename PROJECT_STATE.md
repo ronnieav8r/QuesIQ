@@ -1,5 +1,12 @@
 # QuesIQ-dev restart pointer
 
+2026-11-26 product direction: the owner wants all four Interview modes in the
+iOS release. First Impression, Rapid Fire, Coaching, and spoken Story Lab creation
+will move to bounded, button-controlled turns; Mock Interview stays Realtime.
+This is a plan, not an implemented switch. See the
+[iOS turn-based direction](docs/rebuild/INTERVIEW_IOS_TURN_BASED_DIRECTION_2026-11-26.md).
+The November 10 test/build evidence below remains the last verified code state.
+
 Last verified: 2026-11-10. Scope: native auth recovery, local service/mobile/browser gates, plus the earlier iOS export, Android picker/Maestro and dependency-path review. The iOS export and Android emulator run predate the auth change; physical iPhone retest remains open.
 Earlier 2026-11-10 stop review: the checkout was `codex/interview-mobile` at `ff29b2b` before checkpoint commit `911d2d0`; no app code or tests changed in that review. The user's pre-existing `docs/rebuild/INTERVIEW_ONBOARDING_2026-09-16.md` edit was left untouched. Local work resumed later on November 10.
 
@@ -53,14 +60,14 @@ QuesIQ-dev is on `codex/interview-mobile`; the 2026-10-06 signed iPhone build us
 
 ## Next steps
 
-1. First export the current iOS Hermes bundle after the auth change, then run a provider-free Android development-client check for temporary API loss and recovery with a saved dev session. Re-run the six-flow Maestro suite on current JavaScript. The auth failure distinction has passed unit/service/browser gates but not an actual emulator network interruption. Keep the local API in dev-auth mode; do not start live practice or AI summary generation.
-2. Evaluate the supported Expo SDK/Router upgrade path in isolation before changing this SDK 57 baseline. The remaining high decoder advisory can be reached through Expo Router query parsing; npm proposes major Router 58, and a direct decoder override crosses breaking module/behavior changes. If a compatible migration is selected, verify deep links, Android build, six Maestro flows, iOS export, mobile unit/typecheck and full Interview browser/service gates before integration. Do not use `npm audit fix --force` on this worktree.
-3. Continue provider-free local accessibility checks. Reconcile final Gmail/Hotmail account state separately without requesting passwords in chat or resending emails automatically; earlier automated checks saw Gmail old-password200/refresh200 and Hotmail login401 despite user-tested links.
-4. When the user has iPhone time, load current JavaScript through the development client and desktop launcher (option 5 for hotel/travel); retest first microphone permission, Coaching playback, connection cleanup, and resume file handling. A future signed build must include the final source for release acceptance. Record actual device behavior before accepting the physical gate. Only the configured owner account and Coaching mode have paid AI admission; broader voice, billing and release gates remain open.
+1. Begin the [iOS turn-based plan](docs/rebuild/INTERVIEW_IOS_TURN_BASED_DIRECTION_2026-11-26.md) with a web/native control inventory and frozen recording/transcript/turn contracts. Then implement bounded native recording and authenticated file transcription for First Impression, Rapid Fire, Coaching, and spoken Story Lab creation. Preserve Mock Interview's Realtime path and existing pinned sessions. No provider change or paid call follows from the planning decision alone.
+2. Verify the new interaction with provider-free service/native/browser gates, iOS Hermes export and a current signed iPhone candidate. Measure and test actual iPhone audio, first permission, interruptions, recovery, playback, Story Lab and all four modes before declaring parity or release readiness. The older October signed development build does not contain the current source. Android runtime testing is outside the immediate iOS critical path, though shared-code regression still applies.
+3. Evaluate the supported Expo SDK/Router upgrade path in isolation. The remaining high decoder advisory can be reached through Expo Router query parsing; npm proposes major Router 58, and a direct decoder override crosses breaking module/behavior changes. Do not use `npm audit fix --force` on this worktree. Continue provider-free accessibility checks and reconcile final Gmail/Hotmail account state separately without requesting passwords or resending emails automatically.
+4. Before broader activation, close paid quality/cost, provider termination, privacy/deletion, hosted rollout, reviewer access, store and release gates. The recorded hosted pilot admits only the configured owner and Coaching mode. See the remaining-gates register.
 
 ## Restart prompt
 
-The user requested another stopping point on 2026-11-10. Read this pointer, AGENTS.md, the execution ledger, and the remaining-gates register before resuming Interview-only local verification. The next check is current-code iOS export and provider-free Android auth recovery, then the six-flow Maestro suite. Retain signed build 0.1.0 (2) and the launcher for later physical Coaching testing. Resend and the owner Coaching pilot are live; preserve the documented account-state discrepancy. Keep secrets private and do not broaden the paid pilot.
+The owner accepted the iOS turn-based direction on 2026-11-26. Read this pointer, AGENTS.md, the execution ledger, the new interaction plan, and the remaining-gates register before Interview-only implementation. Start with the parity/control inventory and preserve existing session routing. The November 10 code/test evidence is historical baseline, not proof of the new interaction. Retain signed build 0.1.0 (2) and the launcher as historical development evidence. Resend and the owner Coaching pilot are recorded as live; preserve the documented account-state discrepancy. Keep secrets private and do not broaden the paid pilot.
 
 ## Boundaries
 

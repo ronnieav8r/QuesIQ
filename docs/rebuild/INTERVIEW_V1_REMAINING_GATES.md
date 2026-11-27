@@ -1,5 +1,11 @@
 # Interview V1 remaining gates
 
+2026-11-26 iOS scope decision: the release target includes all four practice
+modes. First Impression, Rapid Fire, Coaching, and spoken Story Lab creation
+will use bounded, explicit turns; Mock Interview retains Realtime. This is an
+unimplemented direction, not release evidence. See the
+[iOS turn-based plan](INTERVIEW_IOS_TURN_BASED_DIRECTION_2026-11-26.md).
+
 - 2026-11-10 auth recovery update: local source now retains a saved native session across network/503 refresh failures, rejects invalid refresh tokens with 401, and redirects after definitive token loss. Native unit, API service, simulated loopback database outage, and full Interview browser gates passed. The current auth change has not been exported to iOS Hermes, run on an Android emulator, built into a signed IPA, or tested across a real phone/network transition. Those runtime/device checks remain open.
 
 - 2026-11-10 local follow-up: current-code iOS Hermes export passed. Six Android Maestro flows passed, including actual text/PDF/DOCX picker extraction, filename review and discard. A focused rerun passed with a Word-generated DOCX; no matching fixture remained in emulator Downloads or app cache. These are emulator and bundle checks, not signed iPhone, audio, or release acceptance. The 15 dependency entries were mapped to five underlying advisories; Expo Router's decoder path remains a possible native-link availability risk. See [Maestro](INTERVIEW_MAESTRO_LOCAL_2026-11-06.md) and [dependency review](INTERVIEW_DEPENDENCY_AUDIT_2026-11-06.md).
