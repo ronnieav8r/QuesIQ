@@ -14,6 +14,7 @@ export type InterviewExecutionConfigInput = {
   realtimePrompt?: { key: string; version: number; model: string; voice?: string };
   promptVersions: PromptVersion[];
   controlledModeVersion?: 1;
+  recordedUploadModel?: "gpt-transcribe";
 };
 
 function stable(value: unknown): string {
@@ -39,7 +40,7 @@ export function buildInterviewExecutionConfig(input: InterviewExecutionConfigInp
   if (configured.modeKey === "coaching" || (input.controlledModeVersion === 1 && ["first_impression", "rapid_fire"].includes(configured.modeKey))) {
     set("engine", "turn_based", "Controlled native practice uses the chained execution engine.");
     set("textModel", "gpt-5.4-mini", "Controlled native chain text model.");
-    set("transcriptionModel", "gpt-live-transcribe", "Controlled native chain transcription model.");
+    set("transcriptionModel", input.recordedUploadModel ?? "gpt-live-transcribe", "Controlled native chain transcription model.");
     set("ttsModel", "gpt-4o-mini-tts", "Controlled native chain speech model.");
     set("ttsVoice", "marin", "Controlled native chain voice.");
   } else {
@@ -51,6 +52,6 @@ export function buildInterviewExecutionConfig(input: InterviewExecutionConfigInp
   }
 
   const promptVersions = [...input.promptVersions].sort((a, b) => a.key.localeCompare(b.key) || a.version - b.version).map((ref) => ({ ...ref }));
-  const revision = createHash("sha256").update(stable({ surface: input.surface, configured, effective, promptVersions, ...(input.controlledModeVersion ? { controlledModeVersion: input.controlledModeVersion } : {}) })).digest("hex");
+  const revision = createHash("sha256").update(stable({ surface: input.surface, configured, effective, promptVersions, ...(input.controlledModeVersion ? { controlledModeVersion: input.controlledModeVersion } : {}), ...(input.recordedUploadModel ? { recordedUploadModel: input.recordedUploadModel } : {}) })).digest("hex");
   return interviewExecutionConfigSchema.parse({ schemaVersion: 1, surface: input.surface, revision, configured, effective, overrides, promptVersions });
 }

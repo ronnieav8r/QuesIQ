@@ -1,5 +1,25 @@
 # Interview implementation execution status
 
+- 2026-11-30 recorded-upload preparation: selected `gpt-transcribe` with the
+  published $0.0045/audio-minute tariff and added a separate, default-off
+  owner-only Coaching upload switch. New owner Coaching sessions can pin the
+  recorded adapter and model when that switch is enabled; other hosted modes
+  and older sessions retain their routes. The server checks nonfragmented M4A
+  duration (180-second bound), exact endpoint/body/model, 4 MiB size, request
+  replay and the existing $20 lifetime/$5 session pilot allowance. Missing or
+  token-shaped provider usage keeps its reservation unresolved. A manual
+  seven-day transcript-redaction script retains request tombstones. Focused
+  unit/service tests, the owner pilot and execution service gates, full mobile
+  suite (29 suites/191 tests), root/mobile typechecks, root lint, production
+  Next build and `drizzle-kit check` passed. Migration 0098's DDL
+  passed in a disposable loopback database with minimal parent tables; the
+  historical migration chain does not bootstrap an empty database because
+  its `users` baseline is external. The shared local/hosted databases were
+  unchanged. No paid call, hosted deploy, signed build or physical iPhone
+  test occurred. See [recorded pilot plan](INTERVIEW_RECORDED_UPLOAD_PILOT_2026-11-30.md)
+  for activation and remaining gates. The pre-existing onboarding edit was
+  preserved.
+
 - 2026-11-26 local controlled-turn prototype: new server-pinned
   `recordedTurnVersion: 1` routes development Coaching, First Impression and
   Rapid Fire to a bounded Expo M4A recording screen with explicit Done,

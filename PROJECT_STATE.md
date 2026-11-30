@@ -1,17 +1,27 @@
 # QuesIQ-dev restart pointer
 
+2026-11-30: the owner-only Coaching recorded-upload path is prepared locally
+using `gpt-transcribe`, a published $0.0045/audio-minute tariff and a separate
+default-off activation switch. The server checks M4A duration and preserves
+unknown cost holds. The 0098 DDL passed an isolated local rehearsal; migration
+0098 remains unapplied to shared/hosted databases. There was no paid request,
+hosted deploy or current signed iPhone build. Read the
+[recorded upload pilot plan](docs/rebuild/INTERVIEW_RECORDED_UPLOAD_PILOT_2026-11-30.md)
+and [execution ledger](docs/rebuild/INTERVIEW_EXECUTION_STATUS.md) before activation.
+The owner's pre-existing onboarding document edit was left untouched.
+
 2026-11-26 product direction: the owner wants all four Interview modes in the
 iOS release. First Impression, Rapid Fire, Coaching, and spoken Story Lab creation
 will move to bounded, button-controlled turns; Mock Interview stays Realtime.
 The new controlled-turn screen and Story Lab capture flow are implemented as a
 local prototype. Production still routes sessions through the older adapter;
-recorded file transcription remains blocked by the audio pricing/activation
-gate, and migration 0098 is unapplied. See the
+recorded file transcription remains blocked in hosted service until the
+owner pilot switch, migration and deploy, and migration 0098 is unapplied. See the
 [iOS turn-based direction](docs/rebuild/INTERVIEW_IOS_TURN_BASED_DIRECTION_2026-11-26.md)
 and the [execution ledger](docs/rebuild/INTERVIEW_EXECUTION_STATUS.md).
 The November 10 signed-build and device evidence below remains historical.
 
-Last verified: 2026-11-10. Scope: native auth recovery, local service/mobile/browser gates, plus the earlier iOS export, Android picker/Maestro and dependency-path review. The iOS export and Android emulator run predate the auth change; physical iPhone retest remains open.
+Latest local server/mobile verification: 2026-11-30. The prior iOS export and Android emulator evidence belong to earlier checkpoints; physical iPhone retest remains open.
 Earlier 2026-11-10 stop review: the checkout was `codex/interview-mobile` at `ff29b2b` before checkpoint commit `911d2d0`; no app code or tests changed in that review. The user's pre-existing `docs/rebuild/INTERVIEW_ONBOARDING_2026-09-16.md` edit was left untouched. Local work resumed later on November 10.
 
 ## Current phase

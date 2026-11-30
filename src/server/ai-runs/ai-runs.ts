@@ -121,6 +121,10 @@ export async function startAiRun(input: StartAiRunInput) {
       mode: session?.mode ?? null, provenance: isInterviewSyntheticTest() || simulation ? "synthetic" : "provider",
       usageSource: "unavailable", costMicroUsd: null, coverage: "unavailable",
       ...(pilotOwner ? { coachingPilotUserId: input.userId } : {}),
+      ...(input.runType === "interview_transcription" && input.model === "gpt-transcribe"
+        && typeof input.rawJson?.recordedDurationSeconds === "number"
+        && Number.isFinite(input.rawJson.recordedDurationSeconds)
+        ? { recordedDurationSeconds: input.rawJson.recordedDurationSeconds } : {}),
       pricing: pilot ? coachingPilotPricing(input.model) : await getActiveAiPricing(input.model, ["realtime", "interview_transcription", "interview_tts"].includes(input.runType) ? "audio" : "text") ?? null };
   }
   if (accounting && ["interview_transcription", "interview_tts"].includes(input.runType)) {

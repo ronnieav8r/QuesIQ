@@ -5,16 +5,19 @@ import { interviewRecordedTranscriptions as recordings, sessions } from "@/serve
 import { startAiRun, completeAiRun } from "@/server/ai-runs/ai-runs";
 import { getOpenAiApiKey } from "@/server/openai/keys";
 import { recordAudioUsage } from "./audio-accounting";
-import { audioCapability, transcriptionUsage } from "./audio-safety";
+import { transcriptionUsage } from "./audio-safety";
+import { recordedUploadPilot } from "./coaching-pilot";
+import { m4aDurationSeconds } from "./m4a-duration";
 
 export const MAX_RECORDED_AUDIO_BYTES = 4 * 1024 * 1024;
 export const MAX_RECORDED_BODY_BYTES = MAX_RECORDED_AUDIO_BYTES + 32 * 1024;
 const MODEL = "gpt-transcribe";
+export const MAX_RECORDED_SECONDS = 180;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export class RecordedTranscriptionError extends Error {
   constructor(public code: string, message: string, public status: number) { super(message); }
 }
-export type RecordedInput = { sessionId?: string; storyLab?: boolean; requestId: string; audio: Uint8Array; userId: string };
+export type RecordedInput = { sessionId?: string; storyLab?: boolean; requestId: string; audio: Uint8Array; userId: string; durationSeconds?: number };
 export function validateRecordedFields(sessionId: unknown, requestId: unknown, audio: unknown): asserts audio is File {
   if (typeof sessionId !== "string" || !uuid.test(sessionId)) throw new RecordedTranscriptionError("invalid_payload", "A valid session ID is required.", 400);
   validateStoryRecordedFields(requestId, audio);
@@ -58,27 +61,38 @@ const defaults: Dependencies = {
   async transcribe(input) {
     const apiKey = getOpenAiApiKey("interview");
     if (!apiKey) throw new Error("Transcription is unavailable.");
-    const run = await startAiRun({ model: MODEL, rawJson: { mimeType: "audio/mp4", recordedTurn: true }, runType: "interview_transcription", sessionId: input.sessionId, userId: input.userId });
+    if (!input.durationSeconds || input.durationSeconds > MAX_RECORDED_SECONDS) throw new RecordedTranscriptionError("invalid_audio", "Recording duration could not be verified.", 400);
+    const run = await startAiRun({ model: MODEL, rawJson: { mimeType: "audio/mp4", recordedTurn: true, requestId: input.requestId, recordedDurationSeconds: input.durationSeconds }, runType: "interview_transcription", sessionId: input.sessionId, userId: input.userId });
+    let providerRequestId: string | undefined;
     try {
       const form = new FormData();
       form.append("model", MODEL);
       form.append("file", new Blob([new Uint8Array(input.audio)], { type: "audio/mp4" }), "answer.m4a");
-      const response = await run.fetch("https://api.openai.com/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${apiKey}` }, body: form });
+      const response = await run.fetch("https://api.openai.com/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${apiKey}`, "X-Client-Request-Id": input.requestId }, body: form });
+      providerRequestId = response.headers.get("x-request-id") ?? undefined;
       if (!response.ok) throw new Error("Transcription provider failed.");
       const body = await response.json() as { text?: unknown; usage?: unknown };
       if (typeof body.text !== "string" || body.text.length > 12_000) throw new Error("Invalid transcription response.");
-      await completeAiRun(run.id, { status: "succeeded", providerRequestId: response.headers.get("x-request-id") ?? undefined, rawJson: { textLength: body.text.length } });
+      await completeAiRun(run.id, { status: "succeeded", providerRequestId, rawJson: { textLength: body.text.length, usageType: body.usage && typeof body.usage === "object" && "type" in body.usage ? String(body.usage.type) : "absent" } });
       await recordAudioUsage(run.id, transcriptionUsage(MODEL, body.usage));
       return body.text.trim();
     } catch (error) {
-      await completeAiRun(run.id, { status: "failed", errorMessage: "Recorded transcription failed." });
+      await completeAiRun(run.id, { status: "failed", errorMessage: "Recorded transcription failed.", providerRequestId });
       throw error;
     }
   },
 };
 export async function recordedTranscription(input: RecordedInput, deps: Dependencies = defaults) {
   if (!await deps.authorized(input)) throw new RecordedTranscriptionError("session_not_found", "An active recorded-turn session was not found.", 404);
-  if (deps === defaults && audioCapability(MODEL).activation === "blocked") throw new RecordedTranscriptionError("transcription_unavailable", "Recorded transcription is not active yet. Type your answer for now.", 503);
+  let durationSeconds: number | undefined;
+  if (deps === defaults) {
+    let pilot: ReturnType<typeof recordedUploadPilot>;
+    try { pilot = recordedUploadPilot(); } catch { pilot = null; }
+    if (!pilot || input.userId !== pilot.userId || input.storyLab) throw new RecordedTranscriptionError("transcription_unavailable", "Uploaded transcription is not active for this mode yet. Type your answer for now.", 503);
+    try { durationSeconds = m4aDurationSeconds(input.audio); }
+    catch { throw new RecordedTranscriptionError("invalid_audio", "The recording could not be read as M4A. Record it again or type your answer.", 400); }
+    if (durationSeconds > MAX_RECORDED_SECONDS) throw new RecordedTranscriptionError("audio_too_long", "The recording is too long. Try a shorter answer.", 413);
+  }
   const hash = createHash("sha256").update(input.audio).digest("hex");
   if (!await deps.claim(input, hash)) {
     const prior = await deps.read(input);
@@ -87,7 +101,7 @@ export async function recordedTranscription(input: RecordedInput, deps: Dependen
     throw new RecordedTranscriptionError(prior.status === "processing" ? "transcription_pending" : "transcription_uncertain", "This recording cannot be automatically retried. Use a new request to try again.", 409);
   }
   try {
-    const transcript = await deps.transcribe(input);
+    const transcript = await deps.transcribe(durationSeconds === undefined ? input : { ...input, durationSeconds });
     await deps.finish(input, "completed", transcript);
     return { requestId: input.requestId, transcript };
   } catch (error) {

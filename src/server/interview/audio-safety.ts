@@ -25,6 +25,7 @@ export function calculateAudioUsage(components: readonly AudioUsage[]) {
 }
 
 export function audioCapability(model: string) {
+  if (model === "gpt-transcribe") return { model, units: ["audio_seconds"], activation: "blocked", reason: "owner_pilot_only" } as const;
   if (model === "gpt-live-transcribe") return { model, units: ["audio_seconds"], activation: "blocked", reason: "termination_unverified" } as const;
   if (model.startsWith("gpt-4o-mini-tts")) return { model, units: ["text_input_tokens", "audio_output_tokens"], activation: "blocked", reason: "output_bound_unverified" } as const;
   if (model === "gpt-4o-mini-transcribe") return { model, units: ["audio_input_tokens", "text_input_tokens", "text_output_tokens"], activation: "blocked", reason: "input_bound_unverified" } as const;

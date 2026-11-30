@@ -6,6 +6,7 @@ export function isInterviewRun(kind: string, metadata?: Record<string, unknown> 
 }
 export type UsageAccounting = {
   coachingPilotUserId?: string;
+  recordedDurationSeconds?: number;
   audioUsage?: import("./audio-safety").AudioUsage[];
   version: 1; operationId: string; attemptId: string; mode: string | null;
   provenance: "synthetic" | "provider" | "legacy_unknown";

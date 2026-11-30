@@ -10,10 +10,10 @@ import { buildInterviewExecutionConfig } from "./execution-config-builder";
 import { getInterviewRuntimeConfig } from "./runtime-configs";
 import { firstImpressionMode } from "./controlled-mode-policy";
 import { mockInterviewBehaviorVersion } from "@/product/mock-interview-policy";
-import { coachingPilot } from "./coaching-pilot";
+import { coachingPilot, recordedUploadPilot } from "./coaching-pilot";
 
 /** Resolve only trusted, parsed setup. The caller never supplies execution metadata. */
-export async function resolveInterviewExecutionSnapshot(snapshot: SessionSetupSnapshot, surface: "native" | "inspector", legacy = false) {
+export async function resolveInterviewExecutionSnapshot(snapshot: SessionSetupSnapshot, surface: "native" | "inspector", legacy = false, userId?: string) {
   if (!["coaching", "rapid_fire", "mock_interview", "first_impression"].includes(snapshot.modeKey)) {
     throw new CoachingOperationError("unsupported_mode", "This mode is not available in the mobile app.", 400);
   }
@@ -31,7 +31,9 @@ export async function resolveInterviewExecutionSnapshot(snapshot: SessionSetupSn
     : ["realtime_interviewer", ...(snapshot.storyContext && !mockInterview ? ["story_practice_realtime" as const] : [])];
   // Strip old pins when explicitly resolving; component lookup must read current catalog here.
   const count = Math.max(1, Math.min(10, configured.maxTurns, snapshot.turnBasedQuestionCount ?? snapshot.rapidFireQuestionCount ?? 5));
-  const recordedTurn = !legacy && surface === "native" && process.env.NODE_ENV !== "production" && configured.engine === "turn_based" && (snapshot.modeKey === "coaching" || controlled);
+  const uploadPilot = recordedUploadPilot();
+  const ownerUpload = !!uploadPilot && userId === uploadPilot.userId && snapshot.modeKey === "coaching";
+  const recordedTurn = !legacy && surface === "native" && configured.engine === "turn_based" && (process.env.NODE_ENV !== "production" || ownerUpload) && (snapshot.modeKey === "coaching" || controlled);
   const unpinned = { ...snapshot, executionConfig: undefined, executionPromptSnapshot: undefined, controlledModeVersion: controlled ? 1 as const : undefined,
     recordedTurnVersion: recordedTurn ? 1 as const : undefined,
     ...(rapidFire ? { turnBasedQuestionCount: count, rapidFireQuestionCount: count } : {}),
@@ -45,6 +47,7 @@ export async function resolveInterviewExecutionSnapshot(snapshot: SessionSetupSn
   const executionConfig = buildInterviewExecutionConfig({
     surface, configured, catalogEnabled: firstImpression ? process.env.NODE_ENV !== "production" : catalog[0]?.enabled === true,
     controlledModeVersion: unpinned.controlledModeVersion,
+    recordedUploadModel: recordedTurn && ownerUpload ? "gpt-transcribe" : undefined,
     realtimePrompt: configs.find((item) => item.key === (unpinned.storyContext ? "story_practice_realtime" : "realtime_interviewer")),
     promptVersions: controlled ? [{ key: `${snapshot.modeKey}_controlled`, version: 1 }] : [...configs.map(({ key, version }) => ({ key, version })), ...(mockInterview ? [mockInterviewBehaviorVersion] : [])],
   });

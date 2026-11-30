@@ -113,6 +113,7 @@ test("overflowing component arithmetic is excluded from the cost claim", () => {
 test("all audio model capabilities remain blocked, including unsupported models", () => {
   assert.equal(AUDIO_ACTIVATION_VERIFIED, false);
   const cases = [
+    ["gpt-transcribe", ["audio_seconds"], "owner_pilot_only"],
     ["gpt-live-transcribe", ["audio_seconds"], "termination_unverified"],
     ["gpt-4o-mini-tts", ["text_input_tokens", "audio_output_tokens"], "output_bound_unverified"],
     ["gpt-4o-mini-tts-2026-01-01", ["text_input_tokens", "audio_output_tokens"], "output_bound_unverified"],
@@ -128,6 +129,8 @@ test("all audio model capabilities remain blocked, including unsupported models"
 
 
 test("transcription usage keeps explicit provider units and leaves absent details unknown", () => {
+  assert.deepEqual(transcriptionUsage("gpt-transcribe",{type:"duration",seconds:60}),[{unit:"audio_seconds",quantity:60,source:"provider_reported"}]);
+  assert.deepEqual(transcriptionUsage("gpt-transcribe",{type:"tokens",input_tokens:99,output_tokens:4}),[]);
   assert.deepEqual(transcriptionUsage("gpt-live-transcribe",{type:"duration",seconds:12.5}),[{unit:"audio_seconds",quantity:12.5,source:"provider_reported"}]);
   assert.deepEqual(transcriptionUsage("gpt-4o-mini-transcribe",{type:"tokens",input_tokens:99,output_tokens:4}),[{unit:"text_output_tokens",quantity:4,source:"provider_reported"}]);
   assert.deepEqual(transcriptionUsage("gpt-live-transcribe",{type:"duration",seconds:-1}),[]);

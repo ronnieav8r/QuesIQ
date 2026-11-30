@@ -7,7 +7,9 @@ Mock Interview remains the one live, conversational Realtime mode. Story Lab's
 spoken creation flow should use controlled turns too; its web features are not
 intentionally web-only.
 
-This approved direction has a local implementation prototype as of November 26.
+This approved direction has a local implementation prototype as of November 26
+and an owner-only recorded-upload preparation as of November 30. See the
+[recorded pilot plan](INTERVIEW_RECORDED_UPLOAD_PILOT_2026-11-30.md).
 It updates the interaction direction in the earlier Phase 4/5 contracts without
 rewriting their historical acceptance evidence. The execution ledger and
 remaining-gates register govern verification and release claims.
@@ -31,13 +33,14 @@ remaining-gates register govern verification and release claims.
   native parity.
 - Authenticated, bounded multipart transcription routes and a durable
   request-ID replay table are implemented for both practice and Story Lab.
-  The migration has not been applied. The current file model is blocked by the
-  audio pricing and activation gate, and the route returns a clear unavailable
-  error before dispatch. No original audio is stored by the backend. The
-  transcript replay records need an explicit retention/cleanup policy before
-  live activation.
-- The recorded workflow is a prototype until the migration, supported model
-  tariff and usage bounds, provider-free database/route integration, signed
+  The migration has not been applied. `gpt-transcribe` now has a frozen
+  owner-pilot tariff and exact request guard, but hosted upload remains off
+  until migration, deployment and a separate owner-only switch. The route
+  returns an unavailable error before dispatch when the switch is off.
+  No original audio is stored by the backend. A seven-day transcript-redaction
+  script retains replay tombstones; hosted scheduling is still open.
+- The recorded workflow is a prototype until the hosted migration, measured
+  provider usage and quality, provider-free route integration, signed
   iPhone build, and physical audio tests pass. No new paid or hosted action is
   implied by this local code.
 

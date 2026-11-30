@@ -1,13 +1,14 @@
 import type { UsageAccounting } from "./usage-accounting";
 import { InterviewLimitError, readBetaPolicy, recordUndispatchedLimit } from "./beta-safety";
 import { audioCapability } from "./audio-safety";
-import { coachingPilot } from "./coaching-pilot";
+import { coachingPilot, recordedUploadPilot } from "./coaching-pilot";
 
 /** Explicit supervised-pilot exception; does not mark audio capabilities as production verified. */
 export function boundCoachingPilotAudio(url: string, init: RequestInit, accounting: UsageAccounting, kind: string) {
   const pilot = coachingPilot();
   readBetaPolicy();
   if (!pilot || accounting.coachingPilotUserId !== pilot.userId || accounting.mode !== "coaching" || init.method !== "POST") throw new InterviewLimitError("beta_disabled");
+  let timeoutMs = 30_000;
   if (kind === "interview_tts" && url === "https://api.openai.com/v1/audio/speech" && typeof init.body === "string") {
     const body = JSON.parse(init.body);
     if (body.model !== "gpt-4o-mini-tts" || accounting.pricing?.model !== body.model || body.voice !== "marin"
@@ -19,8 +20,19 @@ export function boundCoachingPilotAudio(url: string, init: RequestInit, accounti
     if (accounting.pricing?.model !== "gpt-live-transcribe" || session.type !== "transcription"
       || session.audio?.input?.transcription?.model !== "gpt-live-transcribe"
       || typeof sdp !== "string" || !sdp.length || sdp.length > 64_000) throw new InterviewLimitError("budget_configuration");
+  } else if (kind === "interview_transcription" && url === "https://api.openai.com/v1/audio/transcriptions" && init.body instanceof FormData) {
+    if (!recordedUploadPilot() || accounting.pricing?.model !== "gpt-transcribe"
+      || accounting.pricing.audioBilling?.length !== 1 || accounting.pricing.audioBilling[0].unit !== "audio_seconds"
+      || accounting.pricing.audioBilling[0].rateMicroUsd !== 4_500 || accounting.pricing.audioBilling[0].rateUnits !== 60
+      || !accounting.recordedDurationSeconds || accounting.recordedDurationSeconds > 180
+      || [...init.body.keys()].some(key => !["model", "file"].includes(key))
+      || init.body.getAll("model").length !== 1 || init.body.getAll("file").length !== 1
+      || init.body.get("model") !== "gpt-transcribe") throw new InterviewLimitError("budget_configuration");
+    const file = init.body.get("file");
+    if (!(file instanceof Blob) || file.type !== "audio/mp4" || file.size < 12 || file.size > 4 * 1024 * 1024) throw new InterviewLimitError("budget_configuration");
+    timeoutMs = 45_000;
   } else { throw new InterviewLimitError("pricing_unavailable"); }
-  return { ...init, signal: init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(30_000)]) : AbortSignal.timeout(30_000) };
+  return { ...init, signal: init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs) };
 }
 
 /** Conservative text-only admission. Audio/tool/server-held context needs a separately verified bound. */

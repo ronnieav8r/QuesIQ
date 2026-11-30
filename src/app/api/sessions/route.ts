@@ -148,7 +148,7 @@ export async function POST(request: Request) {
 
     // The versioned route forwards this same Request; no client metadata/header is trusted.
     const isNative = new URL(request.url).pathname === "/api/mobile/v1/interview/sessions";
-    if (isNative) snapshot = await resolveInterviewExecutionSnapshot(await resolveStoryPreparation(appUser.id, await resolvePreparationContext(appUser.id, snapshot)), "native");
+    if (isNative) snapshot = await resolveInterviewExecutionSnapshot(await resolveStoryPreparation(appUser.id, await resolvePreparationContext(appUser.id, snapshot)), "native", false, appUser.id);
     else snapshot = await resolveLegacySavedPreparation(appUser.id, snapshot);
 
     const session = await createSession(snapshot, appUser.id, "learner");
