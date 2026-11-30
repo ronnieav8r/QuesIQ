@@ -9,10 +9,10 @@
     "userInterfaceStyle": "dark",
     "ios": {
       "bundleIdentifier": "com.quesiq.interview",
-      "buildNumber": "2",
+      "buildNumber": "3",
       "icon": "./assets/expo.icon",
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "QuesIQ Interview uses your microphone for live interview practice with Que."
+        "NSMicrophoneUsageDescription": "QuesIQ Interview uses your microphone to record and transcribe practice answers with Que."
       }
     },
     "android": {
