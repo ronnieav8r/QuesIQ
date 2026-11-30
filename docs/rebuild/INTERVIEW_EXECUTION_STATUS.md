@@ -1,5 +1,20 @@
 # Interview implementation execution status
 
+- 2026-11-30 owner pilot hosted database gate: the user authorized the owner-only
+  rollout. The dedicated Interview Supabase database was verified at 97
+  migrations with $8.113636 held in the existing $20 lifetime admission
+  ledger. A corrected 0098 foreign key now points to `user` rather than the
+  nonexistent `users` table. A fresh public/drizzle backup restored into
+  isolated Postgres 17; migration 0098 applied there while preserving 2 users,
+  8 sessions, 19 AI runs, 25 reservation rows and 97 prior journal entries.
+  Migration 0098 then applied to hosting in one transaction and is verified
+  at journal count 98. The runtime role has SELECT/INSERT/UPDATE on the new
+  table. Server deploy, switch activation, paid sample and current signed
+  iPhone build remain next. The existing Coaching supervisor now includes a
+  daily seven-day transcript-redaction pass when the upload pilot is on;
+  root typecheck/lint, voice-safety services and Next production build passed.
+  No existing application rows were changed by this migration.
+
 - 2026-11-30 recorded-upload preparation: selected `gpt-transcribe` with the
   published $0.0045/audio-minute tariff and added a separate, default-off
   owner-only Coaching upload switch. New owner Coaching sessions can pin the
@@ -7,14 +22,15 @@
   and older sessions retain their routes. The server checks nonfragmented M4A
   duration (180-second bound), exact endpoint/body/model, 4 MiB size, request
   replay and the existing $20 lifetime/$5 session pilot allowance. Missing or
-  token-shaped provider usage keeps its reservation unresolved. A manual
-  seven-day transcript-redaction script retains request tombstones. Focused
+  token-shaped provider usage keeps its reservation unresolved. The existing
+  supervisor handles daily seven-day transcript redaction and retains request
+  tombstones; a manual cleanup script is available. Focused
   unit/service tests, the owner pilot and execution service gates, full mobile
   suite (29 suites/191 tests), root/mobile typechecks, root lint, production
   Next build and `drizzle-kit check` passed. Migration 0098's DDL
   passed in a disposable loopback database with minimal parent tables; the
   historical migration chain does not bootstrap an empty database because
-  its `users` baseline is external. The shared local/hosted databases were
+  its `user` baseline is external. The shared local/hosted databases were
   unchanged. No paid call, hosted deploy, signed build or physical iPhone
   test occurred. See [recorded pilot plan](INTERVIEW_RECORDED_UPLOAD_PILOT_2026-11-30.md)
   for activation and remaining gates. The pre-existing onboarding edit was

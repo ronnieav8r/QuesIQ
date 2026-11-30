@@ -33,9 +33,10 @@ remaining-gates register govern verification and release claims.
   native parity.
 - Authenticated, bounded multipart transcription routes and a durable
   request-ID replay table are implemented for both practice and Story Lab.
-  The migration has not been applied. `gpt-transcribe` now has a frozen
+  Migration 0098 was applied to the dedicated Interview database on November
+  30 after a restored-copy rehearsal. `gpt-transcribe` now has a frozen
   owner-pilot tariff and exact request guard, but hosted upload remains off
-  until migration, deployment and a separate owner-only switch. The route
+  until deployment and a separate owner-only switch. The route
   returns an unavailable error before dispatch when the switch is off.
   No original audio is stored by the backend. A seven-day transcript-redaction
   script retains replay tombstones; hosted scheduling is still open.

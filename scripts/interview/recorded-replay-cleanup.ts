@@ -1,6 +1,7 @@
 import { and, eq, lt, sql } from "drizzle-orm";
 import { getDb } from "@/server/db/client";
 import { interviewRecordedTranscriptions as recordings } from "@/server/db/schema";
+import { redactExpiredRecordedTranscripts } from "@/server/interview/recorded-retention";
 
 async function main() {
   if (process.argv.slice(2).some(arg => arg !== "--apply")) throw new Error("Usage: recorded-replay-cleanup.ts [--apply]");
@@ -12,8 +13,8 @@ async function main() {
     console.log(`Dry run: ${count.total} completed replay transcripts older than 7 days. Use --apply to redact text while retaining request tombstones.`);
     return;
   }
-  const changed = await db.update(recordings).set({ transcript: null, status: "uncertain", updatedAt: new Date() }).where(where).returning({ id: recordings.id });
-  console.log(`Redacted ${changed.length} old transcripts; request IDs and audio hashes remain for duplicate protection until account deletion.`);
+  const changed = await redactExpiredRecordedTranscripts();
+  console.log(`Redacted ${changed} old transcripts; request IDs and audio hashes remain for duplicate protection until account deletion.`);
 }
 
 void main().catch(error => { console.error(error instanceof Error ? error.message : "Replay cleanup failed."); process.exitCode = 1; }).finally(async () => {
