@@ -27,11 +27,21 @@ export function m4aDurationSeconds(audio: Uint8Array): number {
   const children = (box: Box) => boxes(box.start, box.end);
   const top = boxes(0, audio.byteLength);
   if (top[0]?.type !== "ftyp" || !top.some(box => box.type === "mdat") || top.some(box => box.type === "moof")) throw new Error("A nonfragmented M4A recording is required.");
-  const tracks = children(exactly(top, "moov")).filter(box => box.type === "trak");
+  const movieBoxes = children(exactly(top, "moov"));
+  const movieHeader = exactly(movieBoxes, "mvhd");
+  const movieVersion = audio[movieHeader.start];
+  const movieScaleOffset = movieHeader.start + (movieVersion === 0 ? 12 : movieVersion === 1 ? 20 : 0);
+  const movieHeaderLength = movieVersion === 0 ? 20 : movieVersion === 1 ? 32 : 0;
+  if (!movieHeaderLength || movieHeader.end - movieHeader.start < movieHeaderLength) throw new Error("Invalid M4A movie header.");
+  const movieTimescale = word(movieScaleOffset);
+  const movieTicks = movieVersion === 0 ? word(movieScaleOffset + 4) : Number(view.getBigUint64(movieScaleOffset + 4, false));
+  if (!movieTimescale || movieTimescale > 192_000 || !Number.isSafeInteger(movieTicks) || !movieTicks) throw new Error("Invalid M4A movie duration.");
+  const tracks = movieBoxes.filter(box => box.type === "trak");
   const durations: number[] = [];
   for (const track of tracks) {
     const trackBoxes = children(track);
-    if (trackBoxes.some(box => box.type === "edts")) throw new Error("Edited M4A tracks are not supported.");
+    const editBoxes = trackBoxes.filter(box => box.type === "edts");
+    if (editBoxes.length > 1) throw new Error("Duplicate M4A edit list.");
     const media = children(exactly(trackBoxes, "mdia"));
     const handler = exactly(media, "hdlr");
     if (handler.end - handler.start < 12) throw new Error("Invalid M4A handler.");
@@ -59,7 +69,28 @@ export function m4aDurationSeconds(audio: Uint8Array): number {
     const sizes = exactly(sampleTable, "stsz");
     if (sizes.end - sizes.start < 12 || word(sizes.start + 8) !== samples) throw new Error("M4A sample count mismatch.");
     if (Math.abs(ticks - declared) > timescale) throw new Error("M4A duration mismatch.");
-    durations.push(Math.max(ticks, declared) / timescale);
+    let presentationSeconds = movieTicks / movieTimescale;
+    if (editBoxes.length) {
+      const edit = exactly(children(editBoxes[0]), "elst");
+      const editVersion = audio[edit.start];
+      const entrySize = editVersion === 0 ? 12 : editVersion === 1 ? 20 : 0;
+      if (!entrySize || edit.end - edit.start < 8) throw new Error("Invalid M4A edit list.");
+      const entryCount = word(edit.start + 4);
+      if (!entryCount || entryCount > 256 || edit.end - edit.start !== 8 + entryCount * entrySize) throw new Error("Invalid M4A edit list.");
+      let editTicks = 0;
+      for (let i = 0; i < entryCount; i++) {
+        const offset = edit.start + 8 + i * entrySize;
+        const segment = editVersion === 0 ? word(offset) : Number(view.getBigUint64(offset, false));
+        const mediaTime = editVersion === 0 ? view.getInt32(offset + 4, false) : Number(view.getBigInt64(offset + 8, false));
+        const rateOffset = offset + (editVersion === 0 ? 8 : 16);
+        if (!Number.isSafeInteger(segment) || !segment || !Number.isSafeInteger(mediaTime) || mediaTime < -1 || mediaTime > declared
+          || view.getInt16(rateOffset, false) !== 1 || view.getInt16(rateOffset + 2, false) !== 0) throw new Error("Unsupported M4A edit list.");
+        editTicks += segment;
+        if (!Number.isSafeInteger(editTicks)) throw new Error("Invalid M4A edit duration.");
+      }
+      presentationSeconds = Math.max(presentationSeconds, editTicks / movieTimescale);
+    }
+    durations.push(Math.max(Math.max(ticks, declared) / timescale, presentationSeconds));
   }
   if (durations.length !== 1 || !Number.isFinite(durations[0]) || durations[0] <= 0) throw new Error("One valid M4A audio track is required.");
   return durations[0];
