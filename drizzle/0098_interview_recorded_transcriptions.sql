@@ -1,6 +1,6 @@
 CREATE TABLE "interview_recorded_transcriptions" (
   "id" uuid PRIMARY KEY DEFAULT gen_random_uuid() NOT NULL,
-  "user_id" text NOT NULL REFERENCES "users"("id") ON DELETE CASCADE,
+  "user_id" text NOT NULL REFERENCES "user"("id") ON DELETE CASCADE,
   "session_id" uuid REFERENCES "sessions"("id") ON DELETE CASCADE,
   "scope" text NOT NULL,
   "request_id" uuid NOT NULL,
