@@ -1,35 +1,42 @@
 # QuesIQ-dev restart pointer
 
-2026-11-30 hosted rollout in progress: the owner-only Coaching recorded-upload
-path uses `gpt-transcribe`, a published $0.0045/audio-minute tariff and a
-separate default-off activation switch. The server checks M4A duration and
-preserves unknown cost holds. After a fresh public/drizzle backup and isolated
-Postgres 17 restore, corrected migration 0098 was applied to the dedicated
-Interview Supabase database and verified at 98 migrations; runtime permissions
-on the new table passed. The shared local database remains unchanged. The
-server has not yet been deployed, no paid upload occurred, and no current
-signed iPhone build exists. Read the
-[recorded upload pilot plan](docs/rebuild/INTERVIEW_RECORDED_UPLOAD_PILOT_2026-11-30.md)
-and [execution ledger](docs/rebuild/INTERVIEW_EXECUTION_STATUS.md) before activation.
+2026-11-30 owner-only Coaching recorded-upload pilot is live on the dedicated
+Interview service at server commit `d662e19` (deploy `dep-dc6p7ieq1p3s73dhrrq0`).
+The corrected 0098 migration is applied after a fresh backup and isolated
+restore rehearsal. One fictional 8.5-second AAC upload returned the exact
+spoken sentence; its provider-reported duration settled at $0.000675, with a
+provider request ID. The app admission ledger now holds $8.114311 of $20.
+Daily seven-day transcript cleanup logged success. Current signed iPhone
+development build 0.1.0 (3) succeeded and its IPA was inspected at
+[Expo build 1829f66b](https://expo.dev/accounts/a2rks-llc/projects/quesiq-interview/builds/1829f66b-75f8-4fa6-a696-45c505290dcf).
+Phone capture, playback, interruptions, hotel connection and all-mode quality
+are still unverified. Read the
+[recorded upload pilot record](docs/rebuild/INTERVIEW_RECORDED_UPLOAD_PILOT_2026-11-30.md)
+and [execution ledger](docs/rebuild/INTERVIEW_EXECUTION_STATUS.md) for the next steps.
 The owner's pre-existing onboarding document edit was left untouched.
 
 2026-11-26 product direction: the owner wants all four Interview modes in the
 iOS release. First Impression, Rapid Fire, Coaching, and spoken Story Lab creation
 will move to bounded, button-controlled turns; Mock Interview stays Realtime.
 The new controlled-turn screen and Story Lab capture flow are implemented as a
-local prototype. Production still routes sessions through the older adapter;
-recorded file transcription remains blocked in the hosted service until the
-owner pilot switch and deploy. See the
+local prototype. Only new owner Coaching sessions use recorded upload in the
+hosted service; other modes and older sessions retain their pinned routes. See the
 [iOS turn-based direction](docs/rebuild/INTERVIEW_IOS_TURN_BASED_DIRECTION_2026-11-26.md)
 and the [execution ledger](docs/rebuild/INTERVIEW_EXECUTION_STATUS.md).
-The November 10 signed-build and device evidence below remains historical.
+The older signed-build and device evidence below remains historical.
 
 Latest local server/mobile verification: 2026-11-30. The prior iOS export and Android emulator evidence belong to earlier checkpoints; physical iPhone retest remains open.
 Earlier 2026-11-10 stop review: the checkout was `codex/interview-mobile` at `ff29b2b` before checkpoint commit `911d2d0`; no app code or tests changed in that review. The user's pre-existing `docs/rebuild/INTERVIEW_ONBOARDING_2026-09-16.md` edit was left untouched. Local work resumed later on November 10.
 
 ## Current phase
 
-- 2026-11-26 controlled-turn prototype: new native First Impression, Rapid Fire,
+- 2026-11-30 hosted recorded-upload pilot: owner-only Coaching pin, migration,
+  deploy, one complete paid transcription, provider usage accounting and cleanup
+  passed. Signed iOS development build 3 succeeded and its IPA was inspected.
+  The current handoff is the [pilot record](docs/rebuild/INTERVIEW_RECORDED_UPLOAD_PILOT_2026-11-30.md)
+  and the execution ledger; physical iPhone and broader release gates remain open.
+
+- 2026-11-26 controlled-turn prototype (historical checkpoint): new native First Impression, Rapid Fire,
   and Coaching sessions use Record/Done/editable transcript/Send in local
   development. Typed turns use the same explicit submission. Story Lab now has
   bounded prompted voice or typed capture into original notes. Authenticated
@@ -79,24 +86,24 @@ Interview mobile v1 only. Resend and the restricted owner Coaching pilot are liv
 
 ## Current working state
 
-QuesIQ-dev is on `codex/interview-mobile`; the 2026-10-06 signed iPhone build used `a8f85cc`, and the restricted Coaching backend remains deployed at `a613939` with auto-deploy off. Later local source is not in that signed build.
+QuesIQ-dev is on `codex/interview-mobile`; the dedicated owner Coaching backend runs `d662e19` with recorded uploads enabled only for new owner sessions. Auto-deploy remains off. Current iPhone development build 3 was submitted from `3bb0f52`; the older October build 2 remains historical.
 
 - Resend replaces Brevo in the shared account-email adapter and Interview configuration gate. Local tests, lint and production build pass. No schema/dependency changes.
-- Hosted quesiq-interview-api retains Resend onboarding and runs the owner Coaching pilot at `a613939` (deploy `dep-dasnhlg473hc7394d80g`). Health200 and blocked Study/dev-session404 passed. Auto-deploy remains off; environment updates can trigger deployment.
+- Hosted quesiq-interview-api retains Resend onboarding and runs the owner Coaching recorded-upload pilot at `d662e19` (deploy `dep-dc6p7ieq1p3s73dhrrq0`). Health200, blocked Study404, unauthenticated mobile-route401 and one owner upload passed. Auto-deploy remains off; environment updates can trigger deployment.
 - Brevo local access, active sender and domain authentication were verified. User authorized Render ranges74.220.49.0/24 and74.220.57.0/24. Gmail receipt/verification and hosted login previously passed; the user now confirms testing the Gmail reset link. Independent final reset/account-state verification remains open. Three Hotmail attempts still lacked delivery/bounce evidence at the last check.
 - User approved bounded Gmail and Hotmail account tests. Exact recipients and evidence are in the onboarding record. Test credentials/tokens remain only in ignored .codex-local files. Never print them.
 - Resend key is saved in ignored .env.resend.local and merged into Render. quesiq.com is API-confirmed verified. One Hotmail verification and one Gmail reset sent through hosted app; Resend reports both delivered. Brevo key is unused but not revoked.
 
 ## Next steps
 
-1. Finish local prototype verification and review the Story Lab web parity inventory. Rehearse migration 0098 and authenticated multipart route against a disposable local database. Freeze a supported file-transcription model, tariff, usage bounds and failure accounting before enabling recorded uploads. Keep hosted owner Coaching on the existing adapter until a reviewed rollout.
-2. Verify the new interaction with provider-free service/native/browser gates, iOS Hermes export and a current signed iPhone candidate. Measure and test actual iPhone audio, first permission, interruptions, recovery, playback, Story Lab and all four modes before declaring parity or release readiness. The older October signed development build does not contain the current source. Android runtime testing is outside the immediate iOS critical path, though shared-code regression still applies.
+1. When the owner has a phone window, install signed iPhone development build 3 and run one short Coaching record, review, Send and saved-session check. Check first microphone permission, playback, interruptions, network recovery and hotel option 5 separately. Reconcile provider invoice usage before a wider paid test.
+2. Continue provider-free Story Lab web parity and native regression work. Design separate bounded budget/retention activation for First Impression, Rapid Fire and spoken Story Lab; Mock Interview stays on its Realtime gate. Do not infer all-mode readiness from the owner Coaching sample. Android runtime testing is outside the immediate iOS critical path, though shared-code regression still applies.
 3. Evaluate the supported Expo SDK/Router upgrade path in isolation. The remaining high decoder advisory can be reached through Expo Router query parsing; npm proposes major Router 58, and a direct decoder override crosses breaking module/behavior changes. Do not use `npm audit fix --force` on this worktree. Continue provider-free accessibility checks and reconcile final Gmail/Hotmail account state separately without requesting passwords or resending emails automatically.
-4. Before broader activation, close paid quality/cost, provider termination, privacy/deletion, hosted rollout, reviewer access, store and release gates. The recorded hosted pilot admits only the configured owner and Coaching mode. See the remaining-gates register.
+4. Before broader activation, close paid quality/cost, provider termination, privacy/deletion, reviewer access, store and release gates. The recorded hosted pilot admits only the configured owner and Coaching mode. See the remaining-gates register.
 
 ## Restart prompt
 
-The owner accepted the iOS turn-based direction on 2026-11-26. Read this pointer, AGENTS.md, the execution ledger, the new interaction plan, and the remaining-gates register before Interview-only implementation. Start with the parity/control inventory and preserve existing session routing. The November 10 code/test evidence is historical baseline, not proof of the new interaction. Retain signed build 0.1.0 (2) and the launcher as historical development evidence. Resend and the owner Coaching pilot are recorded as live; preserve the documented account-state discrepancy. Keep secrets private and do not broaden the paid pilot.
+The owner accepted the iOS turn-based direction on 2026-11-26. Read this pointer, AGENTS.md, the execution ledger, pilot record, new interaction plan and remaining-gates register before Interview-only implementation. Start from the owner Coaching hosted sample and build 3 status. The November 10 code/test evidence and build 2 are historical baselines. Resend and the owner Coaching pilot are live; preserve the documented account-state discrepancy. Keep secrets private and do not broaden the paid pilot.
 
 ## Boundaries
 

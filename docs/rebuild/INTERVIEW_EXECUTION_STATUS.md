@@ -1,5 +1,25 @@
 # Interview implementation execution status
 
+- 2026-11-30 owner Coaching hosted rollout: 0098 is applied after a private
+  backup and isolated restore rehearsal. The dedicated Render service is live
+  at corrected parser commit `d662e19`, deploy `dep-dc6p7ieq1p3s73dhrrq0`,
+  with owner-only recorded upload enabled. Health200, blocked Study404,
+  unauthenticated mobile-route401, owner bootstrap200 and new owner Coaching
+  `recordedTurnVersion: 1`/`gpt-transcribe` pin passed. A generated 8.5-second
+  fictional AAC answer returned HTTP200 and the exact spoken sentence; the
+  request completed and the AI run recorded provider duration usage and request
+  ID. It settled at $0.000675; unused $0.20 review reservation was released,
+  leaving $8.114311 in the $20 application admission ledger. Startup logged
+  seven-day transcript cleanup. EAS finished signed internal iOS development
+  build 0.1.0 (3), ID `1829f66b`, source `3bb0f52`, with frozen credentials.
+  The downloaded IPA's version/build, microphone declaration, profile, code
+  signature files and absence of embedded JavaScript were inspected; see the
+  pilot record for its hash. Physical iPhone recording,
+  playback, interruption and hotel-option-5 acceptance remain open. The
+  provider invoice was not inspected. See the [pilot record](INTERVIEW_RECORDED_UPLOAD_PILOT_2026-11-30.md).
+  Main gpt-6.2-sol/high; no subagents for the serialized deployment,
+  migration/accounting verification and signed-build submission.
+
 - 2026-11-30 owner pilot hosted database gate: the user authorized the owner-only
   rollout. The dedicated Interview Supabase database was verified at 97
   migrations with $8.113636 held in the existing $20 lifetime admission

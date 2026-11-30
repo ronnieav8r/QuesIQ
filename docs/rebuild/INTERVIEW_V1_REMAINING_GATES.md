@@ -6,6 +6,14 @@ will use bounded, explicit turns; Mock Interview retains Realtime. A local
 prototype is implemented, but it is not release evidence. See the
 [iOS turn-based plan](INTERVIEW_IOS_TURN_BASED_DIRECTION_2026-11-26.md).
 
+- 2026-11-30 owner Coaching pilot: corrected 0098 migration, dedicated hosted
+  deploy and one generated-speech M4A transcription passed. The exact fictional
+  sentence returned, with provider duration usage and request ID; the app
+  admission ledger is $8.114311/$20 after releasing unused review allowance.
+  Signed iPhone development build 3 succeeded and its IPA was inspected. A generated clip
+  does not verify physical capture, playback, interruption, hotel travel or
+  broader mode activation. See the [pilot record](INTERVIEW_RECORDED_UPLOAD_PILOT_2026-11-30.md).
+
 - 2026-11-26 local prototype: the controlled native session screen now records
   bounded turns or accepts text, reviews editable transcription before Send,
   and uses existing server-controlled question/choice progression and artifact
@@ -54,18 +62,18 @@ may proceed without a support response; live safeguards and paid-test gates rema
 | Gate | Status | Required evidence / next decision |
 | --- | --- | --- |
 | Paid AI quality | Unrun | Approve bounded budget and blinded human review across four role families/two experience levels, weak/strong/ambiguous/adversarial answers; retain held-out cases and report severe truthfulness/ownership violations |
-| Real costs and allowances | Unmeasured | Approve current tariff review, caps and a small matched live sample; reconcile provider usage with billing, include failures/retries and setup/evaluation costs; set customer pricing only afterward |
+| Real costs and allowances | One restricted transcription measured; broader gate open | Owner sample settled $0.000675 from provider-reported duration. Reconcile provider invoice, remaining holds, failures/retries and setup/evaluation costs before broader pricing or activation. |
 | Voice cost bounds | Restricted owner pilot active; general gate open | The $20 application allowance is not a provider invoice cap. Reconcile real provider usage, duration and speech output before broader audio activation. |
 | Realtime termination | Restricted owner pilot tested; general gate open | Hosted WebRTC connect and server-confirmed stop passed once. Host-failure recovery and reliable provider usage/termination remain unverified for broader activation. Full Realtime control remains separate. |
 | Android physical operation | Unrun | Install an approved build on an identified device; verify microphone/speaker, Bluetooth routes, interruptions, reconnect and WiFi/cellular transitions |
-| iPhone signing/installation | Signed development IPA verified; install unverified | Build 0.1.0 (2) `7007ded7` succeeded for the registered iPhone. Inspect the build/install link and test actual microphone, speaker and hotel tunnel on-device. Development JavaScript requires Metro. See INTERVIEW_IPHONE_BUILD_2026-10-06.md. |
+| iPhone signing/installation | Signed build 3 inspected; install unverified | Build 0.1.0 (3) `1829f66b` succeeded for the registered iPhone; its IPA has the expected bundle/version, microphone declaration, profile and code signature files. Test actual microphone, speaker and hotel tunnel on-device. Development JavaScript requires Metro. Build 2 is historical. |
 | Native durability | Unrun physically | Process-kill/reopen, disk failure and interrupted saves; verify committed text, account isolation and no automatic microphone restart |
 | File preparation | Android emulator cancellation and `.txt`/PDF/DOCX extraction, original-name review and discard passed; physical devices open | Check real user files, file-copy cleanup, review-before-confirm and account isolation on Android/iPhone devices; do not infer physical picker behavior from the emulator |
 | Accessibility/input | September12 local fixes/tests accepted; physical checks open | Screen reader, focus order, dynamic text, keyboard avoidance, touch targets and device navigation across all five tabs/four modes |
 | Latency/battery/thermal | Unmeasured | Identified device/OS/build/network and sample counts; first-audio P50/P95, failures/recovery, sustained usage and thermal behavior |
-| Hosted backend/auth | Render/Supabase and Resend live; local refresh recovery improved, final account/device checks open | Export and exercise the latest native auth source; test actual network transitions later. Gmail/Hotmail provider delivery and user link testing confirmed. Reconcile earlier old-password/refresh and Hotmail-login results in onboarding record; verify phone reachability separately. |
+| Hosted backend/auth | Owner recorded-upload deploy and headless sample pass; final account/device checks open | Latest server commit `d662e19` is live; owner Coaching session pin and recorded upload passed. Exercise latest native auth and real network transitions later. Gmail/Hotmail provider delivery and user link testing confirmed; reconcile earlier account-state results in the onboarding record. |
 | Privacy/retention/deletion | Release review pending | Review actual collection/retention, account deletion across product and usage records, backups, provider disclosure and user-facing policy URLs |
-| Store/distribution | Not prepared for submission | Signed artifacts, store assets/metadata, support URLs, sign-in requirements and platform declarations reviewed against current requirements |
+| Store/distribution | Not prepared for submission | Development build 3 is not a TestFlight/App Store package. Review store assets/metadata, support URLs, sign-in requirements, export compliance and platform declarations before submission. |
 | Release operations | Not authorized | Reviewed commit/integration, staging migration and restore rehearsal, secrets/configuration ownership, monitoring, rollback and rollout decision |
 | Dependency security | Local patch and initial exposure triage recorded; release review pending | `npm audit --omit=dev` reports 15 affected package entries (7 low, 5 moderate, 3 high, 0 critical) from five underlying advisories. Evaluate the Expo Router/query-string/decoder native-link path and SDK 58 compatibility with routing regressions before release. See dependency audit. |
 
